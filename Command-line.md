@@ -74,6 +74,13 @@ $ warden get shop-api
 127.0.0.1:8000
 ```
 
+Given as `node/service`, it asks that node through the hub:
+
+```sh
+$ warden get build-01/build-runner --url http://hub:7010
+127.0.0.1:9000
+```
+
 Exits `1` with `no service registered as 'x'` when it is not there.
 
 ## warden ls
@@ -84,6 +91,7 @@ List registered services.
 | --- | --- |
 | `--project` | Only this project |
 | `--kind` | Only this kind |
+| `--all` | Ask every warden in the fleet, not just this one |
 
 ```sh
 $ warden ls --project shop
@@ -91,6 +99,10 @@ SERVICE   KIND      PROJECT  ADDRESS         PID
 shop-api  backend   shop     127.0.0.1:8000  -
 shop-web  frontend  shop     127.0.0.1:8001  -
 ```
+
+`--all` asks every warden in the fleet and adds a NODE column. Nodes that did
+not answer are named on standard error, so a pipe still gets a clean table. See
+[Cluster](Cluster#one-view-across-the-fleet).
 
 ## warden release
 

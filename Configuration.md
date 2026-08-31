@@ -52,8 +52,8 @@ were taken outside the registry.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `WARDEN_TOKEN` | empty | Require `Authorization: Bearer <token>` from people and tools |
-| `WARDEN_CLUSTER_TOKEN` | empty | The secret wardens use with each other |
+| `WARDEN_TOKEN` | empty | Guards everything, including anything that changes state |
+| `WARDEN_CLUSTER_TOKEN` | empty | The secret wardens use with each other: announcing, and reading |
 | `WARDEN_ALLOW_KILL` | `false` | Let the API stop processes |
 
 Empty means no check at all, which is fine while warden listens on loopback. Set

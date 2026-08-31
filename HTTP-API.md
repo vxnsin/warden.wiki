@@ -8,21 +8,24 @@ from the same definitions the server uses, so it cannot drift.
 | Method | Path | Token | Purpose |
 | --- | --- | --- | --- |
 | `GET` | `/health` | none | Liveness, and which warden this is |
-| `GET` | `/v1/pool` | API | Pool size, allocated, free, reserved |
-| `GET` | `/v1/services` | API | List registrations, filter by `project` and `kind` |
+| `GET` | `/v1/pool` | either | Pool size, allocated, free, reserved |
+| `GET` | `/v1/services` | either | List registrations, filter by `project` and `kind` |
 | `POST` | `/v1/services` | API | Register a service |
-| `GET` | `/v1/services/{name}` | API | Look one up |
+| `GET` | `/v1/services/{name}` | either | Look one up |
 | `POST` | `/v1/services/{name}/heartbeat` | API | Extend a lease |
 | `DELETE` | `/v1/services/{name}` | API | Release a port |
-| `GET` | `/v1/listeners` | API | Every socket bound on that machine |
+| `GET` | `/v1/listeners` | either | Every socket bound on that machine |
 | `DELETE` | `/v1/listeners/{pid}` | API | Stop a process, off unless `WARDEN_ALLOW_KILL` |
 | `POST` | `/v1/nodes` | **cluster** | A warden announces itself |
-| `GET` | `/v1/nodes` | API | Every warden this one knows |
+| `GET` | `/v1/nodes` | either | Every warden this one knows |
 | `DELETE` | `/v1/nodes/{name}` | API | Forget a warden |
+| `GET` | `/v1/fleet/services` | either | Everything the fleet holds, plus what did not answer |
+| `GET` | `/v1/fleet/services/{node}/{name}` | either | One service on one named node |
 
-"API" means `WARDEN_TOKEN`, "cluster" means `WARDEN_CLUSTER_TOKEN`. Either is
-skipped entirely when the corresponding setting is empty. The two are not
-interchangeable — see [Cluster](Cluster#two-tokens-on-purpose).
+"API" means `WARDEN_TOKEN`, "cluster" means `WARDEN_CLUSTER_TOKEN`, "either"
+accepts both. A check is skipped entirely when the corresponding setting is
+empty. The cluster token opens announcing and reading and nothing that changes
+state — see [Cluster](Cluster#two-tokens-on-purpose).
 
 ```
 Authorization: Bearer <token>
@@ -194,6 +197,8 @@ with WardenClient("http://hub:7010", token="...") as client:
 | `nodes()` | The fleet |
 | `announce(name, url=..., ...)` | Report a node |
 | `forget(name)` | Remove a node |
+| `fleet_services(project=..., kind=...)` | Everything the fleet holds |
+| `fleet_lookup(node, name)` | One service on one named node |
 | `session(name, ...)` | Context manager that releases on exit |
 
 Exceptions all descend from `WardenError`: `UnknownServiceError`,

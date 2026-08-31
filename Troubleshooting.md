@@ -186,9 +186,10 @@ The node is sending the wrong secret, or none. Announcing takes
 `WARDEN_CLUSTER_TOKEN`; the human `WARDEN_TOKEN` does not work in its place, and
 that is deliberate.
 
-### `invalid or missing API token`
+### `invalid or missing token`
 
-You are reading with the cluster token. Reading the fleet takes `WARDEN_TOKEN`:
+Neither token matched. Reading accepts either `WARDEN_TOKEN` or
+`WARDEN_CLUSTER_TOKEN`; anything that changes something takes `WARDEN_TOKEN`.
 
 ```sh
 warden nodes --url http://hub:7010 --token "$WARDEN_TOKEN"
@@ -212,14 +213,28 @@ arrangement: a node's own work never depends on the network.
 
 ### `warden ls` against the hub does not show a node's services
 
-Correct, for now. The hub knows *which nodes exist*, not what each has handed
-out. Ask the node directly:
+`warden ls` asks one warden. Add `--all` to ask the whole fleet:
 
 ```sh
-warden ls --url http://build-01:7010
+warden ls --all --url http://hub:7010
 ```
 
-A fleet-wide view is [issue #2](https://github.com/vxnsin/warden/issues/2).
+### `warden ls --all` leaves a node out
+
+It does not leave it out silently. Look at standard error:
+
+```
+build-01 (http://build-01:7010) could not be reached
+```
+
+The reason says which of these it is:
+
+| Reason | Means |
+| --- | --- |
+| `could not be reached` | Nothing answered at the address the node advertised. Check `WARDEN_ADVERTISE` on the node — the hub uses that address, not the one you typed |
+| `refused the token - check WARDEN_CLUSTER_TOKEN matches` | The hub's cluster token is not the node's |
+| `did not answer within 3s` | The node is reachable but too slow |
+| `answered 500` | The node is up but its own registry failed |
 
 ## Display
 
