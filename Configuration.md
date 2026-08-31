@@ -55,6 +55,11 @@ were taken outside the registry.
 | `WARDEN_TOKEN` | empty | Guards everything, including anything that changes state |
 | `WARDEN_CLUSTER_TOKEN` | empty | The secret wardens use with each other: announcing, and reading |
 | `WARDEN_ALLOW_KILL` | `false` | Let the API stop processes |
+| `WARDEN_ALLOW_REMOTE_UPDATE` | `false` | Let a caller ask this warden to update itself |
+| `WARDEN_UPDATE_COMMAND` | empty | What updating means on this machine |
+| `WARDEN_UPDATE_CHECK` | `true` | Ask GitHub whether a newer release exists |
+| `WARDEN_UPDATE_REPO` | `vxnsin/warden` | Which repository to ask about |
+| `WARDEN_UPDATE_INTERVAL` | `21600` | Seconds between checks, at least 300 |
 
 Empty means no check at all, which is fine while warden listens on loopback. Set
 `WARDEN_TOKEN` before binding to anything else.

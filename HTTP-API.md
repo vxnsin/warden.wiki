@@ -21,6 +21,9 @@ from the same definitions the server uses, so it cannot drift.
 | `DELETE` | `/v1/nodes/{name}` | API | Forget a warden |
 | `GET` | `/v1/fleet/services` | either | Everything the fleet holds, plus what did not answer |
 | `GET` | `/v1/fleet/services/{node}/{name}` | either | One service on one named node |
+| `GET` | `/v1/update` | either | Whether a newer warden exists |
+| `POST` | `/v1/update` | either | Ask this warden to update itself |
+| `POST` | `/v1/fleet/update` | API | Ask every warden to update itself |
 
 "API" means `WARDEN_TOKEN`, "cluster" means `WARDEN_CLUSTER_TOKEN`, "either"
 accepts both. A check is skipped entirely when the corresponding setting is

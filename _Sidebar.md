@@ -7,6 +7,7 @@ Getting started
 
 Several machines
 - [Cluster](Cluster)
+- [Updates](Updates)
 
 Reference
 - [Configuration](Configuration)

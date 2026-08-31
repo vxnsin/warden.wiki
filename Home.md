@@ -19,6 +19,7 @@ anywhere.
 | [One machine](One-machine) | The usual setup: a registry for your own projects |
 | [Ports and processes](Ports-and-processes) | Seeing and freeing ports, no server needed |
 | [Cluster](Cluster) | Several machines, one hub that knows them all |
+| [Updates](Updates) | Knowing a new version is out, and rolling it across a fleet |
 | [Configuration](Configuration) | Every setting there is |
 | [Command line](Command-line) | Every command and flag |
 | [HTTP API](HTTP-API) | Endpoints, payloads, status codes |

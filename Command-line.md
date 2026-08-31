@@ -17,6 +17,7 @@ warden ports           show what is listening on this machine
 warden kill            stop whatever is holding a port
 
 warden nodes           list the wardens this one knows about
+warden update          say whether a newer warden exists, and fetch it
 ```
 
 Every command that talks to a warden takes `--url` / `-u` and `--token`, both of

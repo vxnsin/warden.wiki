@@ -289,3 +289,62 @@ is holding, without a token.
 
 If something looks like a defect, the repository is at
 https://github.com/vxnsin/warden/issues.
+
+## Updates
+
+### `warden update` says nothing about a new version
+
+```
+0.1.0; vxnsin/warden has published no releases yet
+```
+
+The check compares against GitHub **releases**, not tags or commits. Until one is
+published there is nothing to compare with, which is a fact rather than a fault.
+Other reasons it might have no answer: the machine is offline, or GitHub rate
+limited it. The message says which.
+
+### `updating over the API is switched off`
+
+The machine being asked has not been told it may update itself:
+
+```sh
+WARDEN_ALLOW_REMOTE_UPDATE=true
+```
+
+Off by default on purpose. See [Updates](Updates#the-hub-sends-an-intent-never-a-command).
+
+### `this warden has no WARDEN_UPDATE_COMMAND`
+
+It is allowed to update but does not know how. The command lives on that machine,
+never in the request:
+
+```sh
+WARDEN_UPDATE_COMMAND="/usr/local/bin/update-warden.sh"
+```
+
+### `cannot run the update command`
+
+The program named is not on that machine, or not on its `PATH`. Use a full path.
+The command runs without a shell, so `cd x && y` will not work — put it in a
+script.
+
+### `the update command exited 1: ...`
+
+Your command failed and warden passed its output back. Read that output: usually
+the machine cannot reach wherever it pulls from, or the working tree is dirty.
+
+### `the update command ran longer than 300s`
+
+Given up on. Make the command finish faster, or have it start the real work in
+the background and return.
+
+### One node updated, another says `could not be reached`
+
+Exactly as designed: every node is asked, every answer reported, and one machine
+being away neither stops the others nor fails the command.
+
+### warden updated but is still running the old version
+
+Your update command has to restart the service; warden does not restart itself,
+because it cannot report the result of a command that ends the process running
+it. End the script with `systemctl --user restart warden` or the equivalent.
