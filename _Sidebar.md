@@ -16,5 +16,3 @@ Reference
 
 - [Troubleshooting](Troubleshooting)
 
----
-[Repository](https://github.com/vxnsin/warden) · [Issues](https://github.com/vxnsin/warden/issues)
