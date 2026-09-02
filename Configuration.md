@@ -139,6 +139,7 @@ unaffected; it acts locally and never asks the API.
 | `upstream` | empty | Hub to report to; empty means this one is a hub |
 | `advertise` | from host and port | Address the hub should use to reach it |
 | `node_ttl` | `90` | Seconds a node's entry stays fresh (10 to 86400) |
+| `require_https` | `false` | Refuse to register or send a token to a plain HTTP node |
 
 The machine name is lowercased and stripped of anything a service name would not
 accept, so `BUILD-01.office.lan` becomes `build-01.office.lan` rather than

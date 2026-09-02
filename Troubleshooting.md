@@ -370,3 +370,30 @@ being away neither stops the others nor fails the command.
 Your update command has to restart the service; warden does not restart itself,
 because it cannot report the result of a command that ends the process running
 it. End the script with `systemctl --user restart warden` or the equivalent.
+
+### `build-01 is already at http://build-01:7010 and now claims ...`
+
+A node's name is pinned to the address it first announced. This is a second
+announcement asking for a different one.
+
+If the machine really did move:
+
+```sh
+warden nodes --forget build-01
+```
+
+Then let it announce itself again. If it did not move, something else is using
+that name — worth finding out what, since the hub sends a person's token to
+whatever address a node gives it.
+
+### `... is plain HTTP and this warden requires HTTPS`
+
+`WARDEN_REQUIRE_HTTPS` is on and the node is at an `http://` address. Either put
+the node behind HTTPS and let it re-announce, or turn the requirement off while
+the fleet is on a network you trust.
+
+### `sending a token to http://... over plain HTTP` in the log
+
+Not an error. The hub is forwarding a person's token to a node over an
+unencrypted connection, which is fine on a trusted network and worth fixing
+before it is not one. Said once per node, not once per request.

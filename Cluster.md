@@ -291,4 +291,30 @@ letting it write through the hub would make the hub the one door it can change
 things by. Each node also keeps its own `WARDEN_ALLOW_KILL`: the hub opens
 nothing that was shut.
 
+### Where that token is allowed to go
+
+A name is pinned to the address it first announced. A second announcement
+claiming a different one is refused:
+
+```
+build-01 is already at http://build-01:7010 and now claims http://elsewhere:7010.
+If it really moved, `warden nodes --forget build-01` first
+```
+
+The reason is worth stating. Anyone holding the cluster token can announce a
+node, and the hub sends a person's token to whatever address that node gave.
+Without the pin, re-announcing an existing node at a machine of your own would
+collect the next token forwarded through the hub. With it, a move is a
+deliberate act by a person rather than a side effect of holding a shared secret.
+
+`WARDEN_REQUIRE_HTTPS` refuses to register a plain HTTP node at all, and refuses
+to forward a token to one that was registered before it was turned on. It is off
+by default, because turning it on would break every setup on this page; until
+then each plain-HTTP node is named in the log the first time a token goes there:
+
+```
+sending a token to http://build-01:7010 over plain HTTP; set WARDEN_REQUIRE_HTTPS
+once the fleet can speak it
+```
+
 
