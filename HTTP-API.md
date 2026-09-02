@@ -24,11 +24,21 @@ from the same definitions the server uses, so it cannot drift.
 | `GET` | `/v1/update` | either | Whether a newer warden exists |
 | `POST` | `/v1/update` | either | Ask this warden to update itself |
 | `POST` | `/v1/fleet/update` | API | Ask every warden to update itself |
+| `GET` | `/v1/fleet/pool` | either | How much of its pool every node has left |
+| `GET` | `/v1/fleet/listeners` | either | Every socket bound anywhere in the fleet |
+| `POST` | `/v1/fleet/services/{node}` | API | Register on one named node |
+| `POST` | `/v1/fleet/services/{node}/{name}/heartbeat` | API | Extend a lease there |
+| `DELETE` | `/v1/fleet/services/{node}/{name}` | API | Release a port there |
+| `DELETE` | `/v1/fleet/listeners/{node}/{pid}` | API | Stop a process there |
 
 "API" means `WARDEN_TOKEN`, "cluster" means `WARDEN_CLUSTER_TOKEN`, "either"
 accepts both. A check is skipped entirely when the corresponding setting is
-empty. The cluster token opens announcing and reading and nothing that changes
-state — see [Cluster](Cluster#two-tokens-on-purpose).
+empty.
+
+The cluster token opens announcing and reading, and nothing that changes state —
+which is why forwarding a write to a node takes `WARDEN_TOKEN` and carries the
+caller's own authorization on to that node. See
+[Cluster](Cluster#two-tokens-on-purpose).
 
 ```
 Authorization: Bearer <token>
@@ -189,19 +199,21 @@ with WardenClient("http://hub:7010", token="...") as client:
 
 | Method | Does |
 | --- | --- |
-| `register(name, kind=..., ...)` | Claim a port |
+| `register(name, kind=..., node=...)` | Claim a port, optionally on another node |
 | `lookup(name)` | One registration |
 | `services(project=..., kind=...)` | All of them |
-| `heartbeat(name, ttl=...)` | Extend a lease |
-| `release(name)` | Give a port back |
+| `heartbeat(name, ttl=..., node=...)` | Extend a lease |
+| `release(name, node=...)` | Give a port back |
 | `pool()` | Pool usage |
 | `listeners(udp=...)` | Sockets on that machine |
-| `stop(pid, force=...)` | End a process |
+| `stop(pid, force=..., node=...)` | End a process |
 | `nodes()` | The fleet |
 | `announce(name, url=..., ...)` | Report a node |
 | `forget(name)` | Remove a node |
 | `fleet_services(project=..., kind=...)` | Everything the fleet holds |
 | `fleet_lookup(node, name)` | One service on one named node |
+| `fleet_pool()` | Every node's pool, and the totals |
+| `fleet_listeners(udp=...)` | Every socket bound anywhere |
 | `session(name, ...)` | Context manager that releases on exit |
 
 Exceptions all descend from `WardenError`: `UnknownServiceError`,

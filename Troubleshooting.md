@@ -4,10 +4,14 @@ Every message below is one warden actually prints. Find yours and read across.
 
 ## Starting up
 
-### `no warden reachable at http://127.0.0.1:7010 - start one with 'warden serve'`
+### `no warden reachable at http://127.0.0.1:7010 - start one with .warden serve.`
 
 Nothing is listening there. Either it is not running, or it is running somewhere
 else.
+
+Note that `warden ports`, `warden kill` and the dashboard's ports view do not
+need one at all — if those work and nothing else does, the registry simply is not
+running.
 
 ```sh
 warden ports --port 7010     # is anything on it at all?
@@ -219,6 +223,25 @@ arrangement: a node's own work never depends on the network.
 warden ls --all --url http://hub:7010
 ```
 
+### `two nodes hold shop-api`
+
+A service name is unique per node, never across the fleet, so two machines can
+both answer to it. Nearly always two projects that drifted apart. Rename one, or
+leave it if both are meant to exist — nothing breaks either way, the fleet view
+just says so instead of hiding it.
+
+### `no node registered as .build-01.`
+
+The `--node` you named has never announced itself to the warden you asked.
+`warden nodes` lists the ones it knows; check `WARDEN_NODE` on the machine you
+meant, since that is the name it reports under.
+
+### `--node` gives `invalid or missing API token`
+
+Forwarding a change takes `WARDEN_TOKEN`, not the cluster token, and the token
+you send has to be one the *target* node accepts as well — the hub carries your
+authorization on rather than vouching for you with its own.
+
 ### `warden ls --all` leaves a node out
 
 It does not leave it out silently. Look at standard error:
@@ -295,13 +318,12 @@ https://github.com/vxnsin/warden/issues.
 ### `warden update` says nothing about a new version
 
 ```
-0.1.0; vxnsin/warden has published no releases yet
+0.1.0 is the newest there is
 ```
 
-The check compares against GitHub **releases**, not tags or commits. Until one is
-published there is nothing to compare with, which is a fact rather than a fault.
-Other reasons it might have no answer: the machine is offline, or GitHub rate
-limited it. The message says which.
+You are on it. The check compares against GitHub **releases**, not tags or
+commits. If it has no answer at all it says why instead — the machine is offline,
+or GitHub rate limited it.
 
 ### `updating over the API is switched off`
 

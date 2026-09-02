@@ -83,6 +83,28 @@ user's process details to an ordinary account. warden says how many are hidden:
 Run it elevated (administrator on Windows, `sudo` on Linux and macOS) if you need
 those rows.
 
+## Across a fleet
+
+```sh
+$ warden ports --all --url http://hub:7010
+NODE      PORT  PROTO  PROCESS       PID    USER  ADDRESS    WARDEN
+build-01  9000  tcp    python.exe    4471   dev   127.0.0.1  build-runner
+hub       3000  tcp    node.exe      25084  dev   0.0.0.0    -
+```
+
+A port number means nothing on its own across machines: 3000 on two nodes is two
+unrelated processes, and the NODE column is what tells them apart. Stopping one
+goes to the machine it is on, and that machine keeps its own
+`WARDEN_ALLOW_KILL`.
+
+## In the dashboard, with no warden at all
+
+`warden tui` opens on the registered services, and `tab` swaps to the ports. If
+no warden is running, the ports view still works: it reads the machine directly,
+says `this machine, no warden running` in the subtitle, and `d` stops a process
+exactly as `warden kill` would. Only the WARDEN column goes blank, since naming
+the service behind a port is the one part that needs a registry.
+
 ## Over HTTP
 
 The same two things exist on the API, for a warden you are talking to over the

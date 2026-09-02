@@ -133,8 +133,7 @@ The entry disappears ten minutes later unless something renews it. A heartbeat
 pushes the expiry out again:
 
 ```sh
-curl -X POST localhost:7010/v1/services/ci-runner/heartbeat -d '{}' \
-  -H 'content-type: application/json'
+warden heartbeat ci-runner --ttl 600
 ```
 
 Sent without a `ttl`, a heartbeat renews the lease the service registered with.

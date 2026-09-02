@@ -11,6 +11,7 @@ warden register        claim a port and print it
 warden get             print the address of one service
 warden ls              list every registered service
 warden release         give a port back
+warden heartbeat       push a lease out before it runs out
 warden pool            show how much of the pool is in use
 
 warden ports           show what is listening on this machine
@@ -24,8 +25,15 @@ Every command that talks to a warden takes `--url` / `-u` and `--token`, both of
 which also read `WARDEN_URL` and `WARDEN_TOKEN`. Every command that prints a
 table also takes `--json`.
 
-`warden ports` and `warden kill` are the exceptions: they read the local machine
-and ignore `--url` entirely.
+Two flags run through the fleet, and they mean different things:
+
+| Flag | On | Means |
+| --- | --- | --- |
+| `--all` | `ls`, `pool`, `ports`, `tui` | Ask every warden, not just this one |
+| `--node NAME` | `register`, `release`, `heartbeat` | Do it on that one warden, through this one |
+
+`warden kill` reads the local machine and ignores `--url` entirely. `warden ports`
+does too, unless `--all` is given, which needs a hub to ask.
 
 ---
 
@@ -58,6 +66,7 @@ Claim a port. Prints the port and nothing else, so it drops into a script.
 | `--require-port` | Insist on this port, fail if it is not free |
 | `--ttl` | Release the port again after this many seconds |
 | `--pid` | Process id of the service |
+| `--node` | Register on that warden in the fleet, through this one |
 
 `--preferred-port` and `--require-port` cannot both be given.
 
@@ -114,6 +123,23 @@ $ warden release shop-web
 released shop-web
 ```
 
+`--node build-01` releases it on that warden instead, through the one you asked.
+
+## warden heartbeat
+
+Push a lease out before it runs out, for a service registered with a `--ttl`.
+
+```sh
+$ warden heartbeat ci-runner --ttl 600
+127.0.0.1:9000
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `--ttl` | Seconds from now; without it, the lease it registered with |
+| `--pid` | Update the recorded process id at the same time |
+| `--node` | Do it on that warden in the fleet |
+
 ## warden pool
 
 ```sh
@@ -124,6 +150,20 @@ $ warden pool
 Counts only ports inside the pool. A service on a `--require-port` outside the
 range is registered but not counted here.
 
+`--all` reports every node and the fleet totals, with FREE coloured by how little
+is left — the point of the view being to spot the machine about to run out:
+
+```sh
+$ warden pool --all --url http://hub:7010
+NODE      POOL       HELD  FREE  RESERVED
+build-01  9000-9099  4     96    1
+hub       8000-8999  2     997   1
+web-02    9000-9099  98    2     1
+```
+
+The totals are a sum of what is left, never one pool the fleet shares: two nodes
+may hand out the same numbers on different machines.
+
 ## warden ports
 
 What is listening on **this** machine. Needs no server.
@@ -132,6 +172,7 @@ What is listening on **this** machine. Needs no server.
 | --- | --- |
 | `--port` | Only this port |
 | `--udp` / `--no-udp` | Include UDP sockets, on by default |
+| `--all` | Ask every warden in the fleet, and add a NODE column |
 
 The WARDEN column names the service when the port came from the registry, which
 needs a warden to be reachable. Without one the column is simply blank; the rest
@@ -169,15 +210,21 @@ build-01  http://build-01:7010  9000-9099  0.1.0    online  4s ago
 
 ## warden tui
 
-The dashboard. `--interval` sets the refresh in seconds, default 2.
+The dashboard. `--interval` sets the refresh in seconds, default 2. `--all` shows
+the whole fleet instead of one warden.
 
 | Key | Action |
 | --- | --- |
 | `↑` `↓` `j` `k` | Move |
 | `tab` | Switch between services and ports |
+| `n` | Step through one node at a time, with `--all` |
 | `r` | Reload now |
 | `d` | Release the service, or stop the process |
 | `q` | Quit |
+
+The ports view works with no warden running at all: it falls back to reading the
+machine directly, says so in the subtitle, and `d` stops a process the same way
+`warden kill` does. The services view still needs a registry.
 
 ## Exit codes
 

@@ -85,11 +85,20 @@ refuse, and say so.
 It runs without a shell, so it is one program with arguments rather than a
 pipeline. Put anything longer in a script and point at the script.
 
-**From a checkout, installed as a tool:**
+**Installed from PyPI**, which is the usual case:
 
 ```sh
 WARDEN_UPDATE_COMMAND="/usr/local/bin/update-warden.sh"
 ```
+
+```sh
+#!/bin/sh
+set -e
+uv tool upgrade warden-ports
+systemctl --user restart warden
+```
+
+**From a checkout**, if the machine runs your own copy:
 
 ```sh
 #!/bin/sh

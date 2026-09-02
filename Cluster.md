@@ -249,12 +249,46 @@ $ warden get build-01/build-runner --url http://hub:7010
 127.0.0.1:9000
 ```
 
-## What this does not do yet
+### A name two machines both hold
 
-Registering through the hub onto a named node, and a fleet view in the dashboard,
-are tracked in
-[#3](https://github.com/vxnsin/warden/issues/3),
-[#4](https://github.com/vxnsin/warden/issues/4),
-[#5](https://github.com/vxnsin/warden/issues/5) and
-[#6](https://github.com/vxnsin/warden/issues/6).
+A service name is unique per node and never across the fleet, so the aggregated
+view is the only place a clash can be seen at all:
+
+```
+two nodes hold shop-api: build-01, web-02
+```
+
+It is nearly always two projects that drifted apart rather than anybody's plan.
+Only names inside whatever `--project` or `--kind` you asked for are reported,
+so the warning can never point at a row that is not in the table above it.
+
+### Ports across the fleet
+
+```sh
+warden pool --all      # how much every node has left, and the totals
+warden ports --all     # every socket bound anywhere, with a NODE column
+warden tui --all       # both of those, live
+```
+
+A port number means nothing on its own across machines: 3000 on two nodes is two
+unrelated processes, and the node is what tells them apart.
+
+## Writing to one node through the hub
+
+```sh
+warden register runner --kind worker --node build-01 --url http://hub:7010
+warden heartbeat runner --ttl 600 --node build-01 --url http://hub:7010
+warden release runner --node build-01 --url http://hub:7010
+```
+
+The node still decides. Only the machine itself can try to bind a port, so the
+hub passes the request along and hands back exactly what came out — a refusal
+arrives in that node's own words, with its own status code.
+
+**Forwarding takes `WARDEN_TOKEN`, not the cluster token**, and carries the
+caller's own authorization to the node. The cluster token reads and announces;
+letting it write through the hub would make the hub the one door it can change
+things by. Each node also keeps its own `WARDEN_ALLOW_KILL`: the hub opens
+nothing that was shut.
+
 
