@@ -187,7 +187,8 @@ The `detail` is written to be shown to a person as-is:
 
 ## The Python client
 
-Everything above is wrapped, with the same errors as exceptions:
+Everything above is wrapped, with the same errors as exceptions. Full usage on
+the [Python client](Python-client) page; the short version:
 
 ```python
 from warden import WardenClient

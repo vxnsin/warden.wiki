@@ -18,6 +18,9 @@ warden ports           show what is listening on this machine
 warden kill            stop whatever is holding a port
 
 warden nodes           list the wardens this one knows about
+
+warden setup           answer a few questions, once
+warden settings        show what is in effect, and where it came from
 warden update          say whether a newer warden exists, and fetch it
 ```
 
@@ -237,3 +240,24 @@ if ! PORT=$(warden register shop-api --kind backend 2>/dev/null); then
     exit 1
 fi
 ```
+
+## warden setup
+
+Asks the handful of questions that matter and writes the answers to the config
+file. Enter accepts every default, and it keeps any setting it did not ask
+about. See [Configuration](Configuration).
+
+## warden settings
+
+Every setting, its value, and which source that value came from.
+
+```sh
+warden settings                    # the table
+warden settings --json             # the same as data
+warden settings set pool_end 4199  # write one to the config file
+warden settings unset probe        # take it back out
+```
+
+`set` types and checks the value before writing it, so the file never holds
+something warden would refuse to start with, and it says so when the environment
+will override what you just wrote anyway.

@@ -18,6 +18,7 @@ anywhere.
 | [Installation](Installation) | Getting the `warden` command |
 | [One machine](One-machine) | The usual setup: a registry for your own projects |
 | [Ports and processes](Ports-and-processes) | Seeing and freeing ports, no server needed |
+| [Python client](Python-client) | Asking for a port from your own code |
 | [Cluster](Cluster) | Several machines, one hub that knows them all |
 | [Updates](Updates) | Knowing a new version is out, and rolling it across a fleet |
 | [Configuration](Configuration) | Every setting there is |

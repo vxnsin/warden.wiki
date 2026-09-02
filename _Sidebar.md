@@ -4,6 +4,7 @@ Getting started
 - [Installation](Installation)
 - [One machine](One-machine)
 - [Ports and processes](Ports-and-processes)
+- [Python client](Python-client)
 
 Several machines
 - [Cluster](Cluster)
