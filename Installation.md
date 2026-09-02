@@ -25,6 +25,28 @@ name you import in Python.
 If the shell cannot find it afterwards, uv will have said which directory to add
 to `PATH`; `uv tool update-shell` does it for you on most shells.
 
+## Shell completion
+
+```sh
+warden --install-completion
+```
+
+Restart the shell afterwards. Command names, sub-commands and flags then
+complete on tab, in bash, zsh, fish and PowerShell. `--show-completion` prints
+the script instead of installing it, for a shell configuration kept in version
+control.
+
+## Starting it with the machine
+
+```sh
+warden service install
+```
+
+It prints the unit, agent or startup command it would write, asks once, and
+writes it. `warden service status` says whether it took, `warden service
+uninstall` takes it away again. See
+[Command line](Command-line#warden-service).
+
 ## Without installing anything
 
 ```sh

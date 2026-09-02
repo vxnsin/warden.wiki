@@ -8,8 +8,10 @@ from the same definitions the server uses, so it cannot drift.
 | Method | Path | Token | Purpose |
 | --- | --- | --- | --- |
 | `GET` | `/health` | none | Liveness, and which warden this is |
+| `GET` | `/metrics` | either | Prometheus metrics |
 | `GET` | `/v1/pool` | either | Pool size, allocated, free, reserved |
 | `GET` | `/v1/services` | either | List registrations, filter by `project` and `kind` |
+| `GET` | `/v1/history` | either | What happened, filter by `port` and `name` |
 | `POST` | `/v1/services` | API | Register a service |
 | `GET` | `/v1/services/{name}` | either | Look one up |
 | `POST` | `/v1/services/{name}/heartbeat` | API | Extend a lease |
@@ -87,6 +89,85 @@ Fields you may send:
 
 Unknown fields are rejected with `422` rather than ignored, so a typo in
 `prefered_port` is a loud failure instead of a silently different port.
+
+## Holders
+
+`GET /v1/services?holders=true` adds a `holder` to every registration: `running`
+or `gone`, with a `holder_reason` when it is gone.
+
+```json
+{
+  "name": "old-job",
+  "port": 8001,
+  "pid": 9930,
+  "holder": "gone",
+  "holder_reason": "nothing is on 8001 and pid 9930 is gone"
+}
+```
+
+A holder is gone when the process it named no longer exists, or when nothing is
+listening on its port. Working that out costs one sweep of the machine's
+sockets, which is why it is asked for rather than always done, and it is only
+ever right on the machine the services run on. A registration touched in the
+last 30 seconds is never called gone.
+
+## History
+
+```sh
+curl -s 'localhost:7010/v1/history?port=8000&limit=5'
+```
+
+```json
+[
+  {
+    "at": "2026-08-31T09:12:44.301Z",
+    "action": "released",
+    "name": "shop-api",
+    "kind": "backend",
+    "project": "shop",
+    "host": "127.0.0.1",
+    "port": 8000,
+    "pid": 14204
+  }
+]
+```
+
+`action` is one of `registered`, `renewed`, `moved`, `released` or `expired`.
+Newest first. `limit` defaults to 100 and is refused above 1000. Rows are
+dropped past a cap as new ones are written.
+
+## Metrics
+
+`GET /metrics` in the Prometheus text format:
+
+```
+warden_info{version="0.1.0",node="hub",role="hub"} 1
+warden_pool_ports 1000
+warden_pool_allocated 2
+warden_pool_available 997
+warden_pool_reserved 1
+warden_services{kind="backend"} 1
+warden_services{kind="frontend"} 1
+warden_nodes{status="online"} 2
+```
+
+Behind the same token as every other read. Left open on a warden bound to
+`0.0.0.0` it would hand out the shape of the whole fleet to anyone who asked, so
+a scraper carries the token like everything else:
+
+```yaml
+scrape_configs:
+  - job_name: warden
+    authorization:
+      credentials: your-warden-token
+    static_configs:
+      - targets: ["hub:7010"]
+```
+
+Nothing in it costs a syscall. A scrape every fifteen seconds that swept every
+socket on the machine would cost more than the numbers are worth, which is why
+gone holders are not in here — `warden ls --holders` asks for those when a
+person wants them.
 
 ## How a port is chosen
 

@@ -7,6 +7,11 @@ under a name, say what they are, and get a port back. The same name keeps the
 same port across restarts, so a backend never wakes up on the port its frontend
 grabbed while it was down.
 
+```sh
+$ warden run -- npm run dev
+shop-api  ->  8000
+```
+
 It is also useful without any of that: `warden ports` shows what is listening on
 a machine and `warden kill 3000` frees a port. Neither needs a server running
 anywhere.
@@ -20,6 +25,7 @@ anywhere.
 | [Ports and processes](Ports-and-processes) | Seeing and freeing ports, no server needed |
 | [Python client](Python-client) | Asking for a port from your own code |
 | [Cluster](Cluster) | Several machines, one hub that knows them all |
+| [Docker](Docker) | The image, a compose file, and what a container can see |
 | [Updates](Updates) | Knowing a new version is out, and rolling it across a fleet |
 | [Configuration](Configuration) | Every setting there is |
 | [Command line](Command-line) | Every command and flag |
@@ -41,6 +47,7 @@ warden replaces that with a registry:
 - ports occupied by something outside the registry are skipped, because warden
   tries to bind a port before handing it out
 - `warden ls` answers "what is on 8003?"
+- `warden history 8003` answers it for last week, after the service is gone
 
 ## Two things, worth telling apart
 

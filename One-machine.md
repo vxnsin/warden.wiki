@@ -27,7 +27,41 @@ itself is reserved automatically, which is the `1 reserved` above.
 
 Leave it running. Everything else talks to it.
 
+## Start a project on a port warden picked
+
+The everyday way in, with nothing to change in the project itself:
+
+```sh
+$ warden run -- npm run dev
+shop-api  ->  8000
+
+  VITE ready, listening on http://localhost:8000
+```
+
+The name comes from the directory. The process gets `PORT` in its environment,
+holds the port while it runs, and gives it back when it exits — including when
+you interrupt it.
+
+For a run configuration in an IDE, or anything else that cannot be started by
+warden, ask for the same thing and print it:
+
+```sh
+$ warden env shop-api --kind backend
+PORT=8000
+WARDEN_PORT=8000
+WARDEN_HOST=127.0.0.1
+WARDEN_ADDRESS=127.0.0.1:8000
+WARDEN_SERVICE=shop-api
+```
+
+```sh
+eval $(warden env shop-api --export)   # into this shell
+warden env shop-api --write .env       # into a dotenv file
+```
+
 ## Claim a port
+
+Underneath both of those:
 
 ```sh
 $ warden register shop-api --kind backend --project shop
@@ -56,6 +90,37 @@ shop-web  frontend  shop     127.0.0.1:8001  -
 
 Narrow it with `--project shop` or `--kind backend`, or get machine-readable
 output with `--json`.
+
+A registration outlives the process that asked for it, so ask whether anyone is
+actually still there:
+
+```sh
+$ warden ls --holders
+SERVICE   KIND      PROJECT  ADDRESS         PID    HOLDER
+shop-api  backend   shop     127.0.0.1:8000  14204  running
+old-job   worker    -        127.0.0.1:8002  9930   gone
+
+$ warden reap
+release old-job? nothing is on 8002 and pid 9930 is gone [y/N]: y
+released 1
+```
+
+Nothing is ever taken back on its own: a service in the middle of a restart
+would lose its port to a timer.
+
+## What used to be on this port
+
+```sh
+$ warden history 8000
+WHEN    WHAT        SERVICE   KIND     ADDRESS         PID
+7s ago  released    shop-api  backend  127.0.0.1:8000  14204
+2h ago  registered  shop-api  backend  127.0.0.1:8000  14204
+```
+
+The registry only knows the present. Every registration, renewal, move, release
+and expiry is written down as it happens, so this answers for services that
+were released weeks ago. `warden history shop-api` follows one service instead
+of one port.
 
 ## Look one up
 
@@ -174,27 +239,36 @@ See [Configuration](Configuration) for the full list, including a `.env` file.
 
 ## Keeping it running
 
-warden is a plain HTTP server; anything that keeps a process alive will do.
-
-**Windows, Task Scheduler:** a task at logon running
-`%USERPROFILE%\.local\bin\warden.exe serve`.
-
-**Linux, a user service** in `~/.config/systemd/user/warden.service`:
-
-```ini
-[Unit]
-Description=warden
-
-[Service]
-ExecStart=%h/.local/bin/warden serve
-Restart=on-failure
-
-[Install]
-WantedBy=default.target
-```
-
 ```sh
-systemctl --user enable --now warden
+$ warden service install
+systemd user unit
+  ~/.config/systemd/user/warden.service
+  ...
+Write it? [y/N]: y
+warden starts at login - running
 ```
+
+A systemd user unit on Linux, a launchd agent on macOS, a Startup command on
+Windows — whichever this machine has. It prints the whole thing before writing
+it, and `warden service uninstall` takes it away again.
+
+Always as the account that ran it. A warden started by root or SYSTEM would read
+that account's settings and hand out ports from a registry nobody else can see.
 
 The registry survives restarts, so services keep the ports they had.
+
+## When something is not working
+
+```sh
+$ warden doctor
+ok    warden 0.1.0 answering at http://127.0.0.1:7010, role hub
+ok    settings from ~/.config/warden/warden.toml
+ok    pool 8000-8999, 2 held, 997 free
+warn  1 of 3 registrations held by something that is gone - warden reap
+```
+
+One command instead of four: whether a warden is there, where its settings came
+from, whether it is open to the network without a token, how much pool is left,
+whether anything is held by a process that is not, whether the nodes are still
+reporting, and whether there is a newer version. It exits `1` only when
+something failed, so it drops straight into a health check.

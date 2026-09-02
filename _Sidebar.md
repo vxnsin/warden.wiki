@@ -8,6 +8,7 @@ Getting started
 
 Several machines
 - [Cluster](Cluster)
+- [Docker](Docker)
 - [Updates](Updates)
 
 Reference

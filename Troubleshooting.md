@@ -2,6 +2,17 @@
 
 Every message below is one warden actually prints. Find yours and read across.
 
+Before any of it, though:
+
+```sh
+warden doctor
+```
+
+It checks the things this page describes one at a time — whether a warden is
+answering, where its settings came from, whether it is open without a token, how
+much pool is left, whether registrations are held by processes that are gone,
+whether the nodes are reporting — and names the ones that are wrong.
+
 ## Starting up
 
 ### `no warden reachable at http://127.0.0.1:7010 - start one with .warden serve.`
