@@ -131,6 +131,25 @@ otherwise let anyone holding the token end processes on that machine, a far
 bigger thing to hand out than a port number. `warden kill` on the command line is
 unaffected; it acts locally and never asks the API.
 
+## Events going out
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `webhook` | empty | Address events are posted to; must be `http` or `https` |
+| `webhook_format` | `json` | `json`, `discord`, `slack` or `teams` |
+| `webhook_events` | all but `renewed` | Which actions are worth posting |
+| `webhook_secret` | empty | Key the posted body is signed with, for `json` |
+
+`webhook_events` takes a comma-separated list of `registered`, `renewed`,
+`moved`, `released` and `expired`. A name that is not one of those is refused
+by name rather than quietly ignored. `renewed` is left out by default: a channel
+told about every heartbeat is a channel people mute within the week.
+
+The webhook applies to this warden only. In a fleet, every node reports its own
+events, so every node you want to hear from needs the setting.
+
+See [Events and webhooks](Events-and-webhooks).
+
 ## The fleet
 
 | Setting | Default | Meaning |

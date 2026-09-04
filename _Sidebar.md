@@ -5,6 +5,11 @@ Getting started
 - [One machine](One-machine)
 - [Ports and processes](Ports-and-processes)
 - [Python client](Python-client)
+- [Projects](Projects)
+
+While it runs
+- [Events and webhooks](Events-and-webhooks)
+- [Reverse proxy](Reverse-proxy)
 
 Several machines
 - [Cluster](Cluster)

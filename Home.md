@@ -24,6 +24,9 @@ anywhere.
 | [One machine](One-machine) | The usual setup: a registry for your own projects |
 | [Ports and processes](Ports-and-processes) | Seeing and freeing ports, no server needed |
 | [Python client](Python-client) | Asking for a port from your own code |
+| [Projects](Projects) | A `warden.toml` beside the code, and `warden apply` |
+| [Events and webhooks](Events-and-webhooks) | Hearing about it as it happens, in chat or your own endpoint |
+| [Reverse proxy](Reverse-proxy) | Turning the registry into a Caddyfile, nginx or Traefik |
 | [Cluster](Cluster) | Several machines, one hub that knows them all |
 | [Docker](Docker) | The image, a compose file, and what a container can see |
 | [Updates](Updates) | Knowing a new version is out, and rolling it across a fleet |

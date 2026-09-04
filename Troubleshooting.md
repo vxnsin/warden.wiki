@@ -143,8 +143,9 @@ counts them:
 3 of 42 belong to another user - run warden as administrator to see them
 ```
 
-Run elevated — administrator on Windows, `sudo` on Linux and macOS — if you need
-those rows.
+Run elevated — administrator on Windows, `sudo` on Linux — if you need those
+rows. On macOS it is not a matter of missing rows: it refuses the whole listing
+without root. See [Ports and processes](Ports-and-processes).
 
 ### `node.exe (25084) ignored the request to stop - pass --force to kill it`
 
@@ -269,6 +270,61 @@ The reason says which of these it is:
 | `refused the token - check WARDEN_CLUSTER_TOKEN matches` | The hub's cluster token is not the node's |
 | `did not answer within 3s` | The node is reachable but too slow |
 | `answered 500` | The node is up but its own registry failed |
+
+## Events and webhooks
+
+### The webhook posts nothing at all
+
+`warden webhook` says what the running warden is configured with;
+`warden webhook --test` posts from this machine using the file on disk. If the
+two disagree, the warden has not been restarted since the setting was written.
+It reads its settings once, at startup.
+
+### It posts, but the chat window shows raw JSON
+
+`webhook_format` is still `json`. Set it to `discord`, `slack` or `teams` and
+restart.
+
+### Nothing arrives for a renewal
+
+By design. `webhook_events` leaves `renewed` out unless you ask for it — a
+channel told about every heartbeat is a channel people mute within the week.
+
+### The receiver rejects the signature
+
+Only `json` is signed, and only when `webhook_secret` is set. The HMAC covers
+exactly the bytes that were sent, so a receiver that re-serialises the body
+before checking is signing something else.
+
+## Screens
+
+### `warden setup` or `warden tui` says it cannot draw a screen
+
+`TERM` is unset or `dumb`, which is what a cron job, a serial console and some
+build runners get. `warden setup` falls back to asking one question at a time;
+`warden ls` and `warden ports` read the same things as the dashboard in plain
+text.
+
+### The setup screen looks cramped
+
+Under 84 columns it puts each label above its field and drops the mascot. It is
+meant to work at 80 by 24; below about 60 columns a terminal is smaller than the
+questions are.
+
+## Starting with the machine
+
+### `warden service install` said it worked, but nothing runs after a reboot
+
+On Linux, a systemd **user** unit belongs to your session. Without lingering it
+stops when your last one ends, which on a server is when you log out of ssh.
+`warden service install` looks and says so:
+
+```
+this account does not linger, so the unit stops when its last session ends -
+on a server, when you log out. `sudo loginctl enable-linger you` keeps it running.
+```
+
+warden says it rather than doing it: enabling lingering needs root.
 
 ## Display
 

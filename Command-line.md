@@ -17,6 +17,11 @@ warden reap            release ports held by something that is gone
 warden heartbeat       push a lease out before it runs out
 warden pool            show how much of the pool is in use
 warden history         what happened to a port, or to a service
+warden events          follow what happens, as it happens
+warden webhook         where events are posted, and whether it works
+
+warden apply           register everything a project's warden.toml asks for
+warden export          write the reverse-proxy configuration
 
 warden ports           show what is listening on this machine
 warden kill            stop whatever is holding a port
@@ -147,9 +152,42 @@ Claim a port. Prints the port and nothing else, so it drops into a script.
 | `--require-port` | Insist on this port, fail if it is not free |
 | `--ttl` | Release the port again after this many seconds |
 | `--pid` | Process id of the service |
+| `--count` | Claim this many at once, named `<name>-1` upwards |
+| `--contiguous` | With `--count`, insist they run back to back |
 | `--node` | Register on that warden in the fleet, through this one |
 
 `--preferred-port` and `--require-port` cannot both be given.
+
+### More than one at once
+
+A stack that needs four ports can ask four times and hope nothing takes one in
+between, or ask once:
+
+```sh
+$ warden register stack --kind backend --count 4
+8800
+8801
+8802
+8803
+```
+
+They come back as `stack-1` to `stack-4`, chosen and written under one
+transaction, so either all four are held or none are. Asking again renews the
+same four rather than shuffling a running stack onto different ports.
+
+`--contiguous` insists they run back to back, for the tools that will not take
+a scattered set. When no run is long enough it says so and writes nothing:
+
+```sh
+$ warden register row --kind backend --count 6 --contiguous
+no run of 6 free ports in 8800-8809 on 127.0.0.1
+```
+
+`warden pool` says it before it comes to that, whenever the two numbers differ:
+`8800-8809  5 allocated  5 free  0 reserved  4 in a row`.
+
+A group takes no `--require-port`: that has no sensible answer for four ports at
+once, and a caller who needs one particular port needs one registration.
 
 ```sh
 $ warden register shop-api --kind backend --project shop
@@ -306,6 +344,91 @@ happens, so `warden history 8000` still answers for a service released weeks
 ago. Rows are dropped past a cap, so a warden left running for a year does not
 grow a database nobody asked for.
 
+## warden events
+
+Follow what happens, as it happens. Runs until it is stopped.
+
+```sh
+$ warden events
+09:41:02  registered   shop-api  127.0.0.1:8600
+09:41:11  renewed      shop-api  127.0.0.1:8600
+09:41:44  released     shop-api  127.0.0.1:8600
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `--json` | One event per line, flushed as it arrives, so it pipes |
+
+The stream carries every action — `registered`, `renewed`, `moved`, `released`,
+`expired` — and filtering is the reader's business. `GET /v1/events` is the same
+thing as server-sent events, behind the same token as every other read.
+
+See [Events and webhooks](Events-and-webhooks).
+
+## warden webhook
+
+Where events are posted, and whether that is working.
+
+```sh
+$ warden webhook
+address    https://discord.com/api/webhooks/...
+shape      discord
+events     registered and released
+delivered  7
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `--test` | Post one made-up event from this machine now |
+
+Without `--test` the answer comes from the warden that is running. With it, the
+post goes out from this machine using this machine's settings — which is what
+`warden setup` has just written, and a different thing. If the two disagree, the
+running warden has not been restarted.
+
+The address is always shown cut back to its host. A webhook URL is a credential
+and its path is the half worth stealing.
+
+## warden apply
+
+Register everything a project's `warden.toml` asks for.
+
+```sh
+$ warden apply
+SERVICE      KIND      ADDRESS         WHAT
+shop-api     backend   127.0.0.1:8900  taken
+shop-worker  worker    127.0.0.1:8901  taken
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `--file`, `-f` | Which manifest to read, default `warden.toml` here |
+| `--env` | Also write the ports into this env file |
+| `--release` | Give the project's ports back instead |
+
+Running it twice changes nothing the second time: it renews, and never shuffles
+a running project onto different ports. See [Projects](Projects).
+
+## warden export
+
+Write the reverse-proxy configuration for what is registered.
+
+```sh
+$ warden export caddy --domain example.com
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `proxy` | `caddy`, `nginx` or `traefik` |
+
+| Flag | Meaning |
+| --- | --- |
+| `--domain` | Names become `<service>.<domain>` |
+| `--project`, `--kind` | Narrow it down |
+| `--all` | Take the whole fleet, each service at its own machine |
+
+It prints and stops. See [Reverse proxy](Reverse-proxy).
+
 ## warden ports
 
 What is listening on **this** machine. Needs no server.
@@ -449,8 +572,40 @@ warden is answering on the configured port, whoever started it.
 ## warden setup
 
 Asks the handful of questions that matter and writes the answers to the config
-file. Enter accepts every default, and it keeps any setting it did not ask
-about. See [Configuration](Configuration).
+file. It keeps any setting it did not ask about. See
+[Configuration](Configuration).
+
+In a terminal it is one screen:
+
+| Key | Action |
+| --- | --- |
+| `tab` `shift+tab` | Move between fields |
+| `space` | Toggle a switch or a tick box |
+| `enter` | Open a menu, or pick from it |
+| `pgup` `pgdn` | Scroll without leaving the field you are in |
+| `ctrl+t` | Post a test event to the webhook address on screen |
+| `ctrl+s` | Save |
+| `ctrl+q` | Leave without writing anything |
+
+Questions that nothing has earned stay hidden: no token field until the warden
+is reachable from elsewhere, no upstream address until it reports to one, no
+webhook shape until events go anywhere, and no signing secret unless the shape
+is `json`. A refusal names the field and puts the cursor in it.
+
+It fits an 80 by 24 terminal; under 84 columns the labels move above the fields
+they name and nothing is cut off.
+
+| Flag | Meaning |
+| --- | --- |
+| `--plain` | Ask one question at a time instead of a screenful |
+
+Without a terminal - a script piping answers in, a job on a build machine - the
+questions come one at a time on their own. So do they where `TERM` is unset or
+`dumb`, which is what a cron job or a serial console gets; `warden tui` says so
+and points at `warden ls` rather than ending in a traceback.
+
+**A warden that is already running keeps the settings it started with.** It
+reads them once, at startup. Restart it to pick up a new webhook or pool.
 
 ## warden settings
 

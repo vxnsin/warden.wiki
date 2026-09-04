@@ -12,7 +12,10 @@ from the same definitions the server uses, so it cannot drift.
 | `GET` | `/v1/pool` | either | Pool size, allocated, free, reserved |
 | `GET` | `/v1/services` | either | List registrations, filter by `project` and `kind` |
 | `GET` | `/v1/history` | either | What happened, filter by `port` and `name` |
+| `GET` | `/v1/events` | either | What is happening, as server-sent events |
+| `GET` | `/v1/webhook` | either | Where events are posted, and whether they arrive |
 | `POST` | `/v1/services` | API | Register a service |
+| `POST` | `/v1/groups` | API | Register several ports for one thing, all or none |
 | `GET` | `/v1/services/{name}` | either | Look one up |
 | `POST` | `/v1/services/{name}/heartbeat` | API | Extend a lease |
 | `DELETE` | `/v1/services/{name}` | API | Release a port |
@@ -135,6 +138,58 @@ curl -s 'localhost:7010/v1/history?port=8000&limit=5'
 `action` is one of `registered`, `renewed`, `moved`, `released` or `expired`.
 Newest first. `limit` defaults to 100 and is refused above 1000. Rows are
 dropped past a cap as new ones are written.
+
+## Events
+
+`GET /v1/events` holds the connection open and writes server-sent events until
+the caller hangs up. A comment line arrives immediately, so a client knows it is
+connected before anything has happened, and another every twenty seconds while
+nothing does.
+
+```
+: watching
+
+event: registered
+data: {"at":"2026-03-01T09:30:00Z","action":"registered","name":"shop-api", ...}
+
+```
+
+The event name is the action: `registered`, `renewed`, `moved`, `released` or
+`expired`. The data is the same shape `GET /v1/history` returns for one row.
+Every action reaches the stream; filtering is the reader's business.
+
+`GET /v1/webhook` says where this warden posts events and how that has gone:
+
+```json
+{
+  "configured": true,
+  "target": "https://discord.com/...",
+  "format": "discord",
+  "actions": ["expired", "moved", "registered", "released"],
+  "watching": 1,
+  "delivered": 7,
+  "failed": 0,
+  "dropped": 0,
+  "last_error": null,
+  "last_sent": "2026-03-01T09:30:00Z"
+}
+```
+
+The address is cut back to its host on purpose: a webhook URL is a credential,
+and its path is the half worth stealing. See
+[Events and webhooks](Events-and-webhooks).
+
+## Groups
+
+`POST /v1/groups` hands out several ports for one thing, under one transaction.
+
+```json
+{ "name": "stack", "kind": "backend", "count": 4, "contiguous": false }
+```
+
+`201` and a list of registrations named `stack-1` to `stack-4`, or `503` and
+nothing written at all. `count` is 1 to 64. There is no `require_port`: that has
+no sensible answer for four ports at once.
 
 ## Metrics
 

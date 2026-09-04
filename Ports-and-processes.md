@@ -80,8 +80,21 @@ user's process details to an ordinary account. warden says how many are hidden:
 3 of 42 belong to another user - run warden as administrator to see them
 ```
 
-Run it elevated (administrator on Windows, `sudo` on Linux and macOS) if you need
-those rows.
+Run it elevated (administrator on Windows, `sudo` on Linux) if you need those
+rows.
+
+**macOS is stricter than either.** It will not let an unprivileged process
+enumerate sockets at all, so `warden ports`, the dashboard's ports view,
+`warden ls --holders` and `warden reap` need `sudo` there and say so plainly
+when they do not have it:
+
+```
+this system will not list sockets for your user - run warden as administrator to see them
+```
+
+Nothing else is affected. Handing out ports, the fleet, events, `warden apply`
+and `warden export` never read the socket table: warden *binds* a port to test
+it, which needs no privileges, and only *listing* is refused.
 
 ## Across a fleet
 
