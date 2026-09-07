@@ -24,7 +24,7 @@ anywhere.
 | [One machine](One-machine) | The usual setup: a registry for your own projects |
 | [Ports and processes](Ports-and-processes) | Seeing and freeing ports, no server needed |
 | [Python client](Python-client) | Asking for a port from your own code |
-| [Projects](Projects) | A `warden.toml` beside the code, and `warden apply` |
+| [Projects](Projects) | A `warden.project.toml` beside the code, and `warden apply` |
 | [Events and webhooks](Events-and-webhooks) | Hearing about it as it happens, in chat or your own endpoint |
 | [Reverse proxy](Reverse-proxy) | Turning the registry into a Caddyfile, nginx or Traefik |
 | [Firewall](Firewall) | Deciding what may cross, and taking over from ufw or firewalld |

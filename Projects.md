@@ -1,8 +1,8 @@
 # Projects
 
 Which services a project has tends to live in whichever start script somebody
-wrote, and nowhere a person can read. A `warden.toml` beside the code says it
-once, in something that gets committed and reviewed.
+wrote, and nowhere a person can read. A `warden.project.toml` beside the code
+says it once, in something that gets committed and reviewed.
 
 ```toml
 [project]
@@ -30,9 +30,10 @@ shop-web     frontend  127.0.0.1:8905  taken
 Run it again and it says `renewed` three times and changes nothing. It renews
 what is there; it never shuffles a running project onto different ports.
 
-> **Not the same file as the settings.** `warden setup` also writes a
-> `warden.toml`, in the platform config directory. This one lives beside your
-> code and is read only by `warden apply`. Different place, different contents.
+> **It used to be called `warden.toml`**, which is also the name of the settings
+> file `warden setup` writes in the config directory. Two files with one name in
+> two places was a question waiting to be asked by somebody debugging at
+> midnight. `warden apply` still reads the old name and tells you to rename it.
 
 ## What the file may say
 
@@ -66,7 +67,7 @@ $ warden apply --env .env
 ```
 
 ```sh
-# Written by `warden apply` from warden.toml. Regenerate it; do not edit it.
+# Written by `warden apply` from warden.project.toml. Regenerate it; do not edit it.
 SHOP_API_HOST=127.0.0.1
 SHOP_API_PORT=8900
 SHOP_WORKER_HOST=127.0.0.1

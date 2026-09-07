@@ -20,7 +20,7 @@ warden history         what happened to a port, or to a service
 warden events          follow what happens, as it happens
 warden webhook         where events are posted, and whether it works
 
-warden apply           register everything a project's warden.toml asks for
+warden apply           register everything a project's warden.project.toml asks for
 warden firewall        rules for what may cross
 warden export          write the reverse-proxy configuration
 
@@ -392,7 +392,7 @@ and its path is the half worth stealing.
 
 ## warden apply
 
-Register everything a project's `warden.toml` asks for.
+Register everything a project's `warden.project.toml` asks for.
 
 ```sh
 $ warden apply
@@ -403,7 +403,7 @@ shop-worker  worker    127.0.0.1:8901  taken
 
 | Flag | Meaning |
 | --- | --- |
-| `--file`, `-f` | Which manifest to read, default `warden.toml` here |
+| `--file`, `-f` | Which manifest to read; `warden.project.toml` here by default |
 | `--env` | Also write the ports into this env file |
 | `--release` | Give the project's ports back instead |
 
@@ -590,8 +590,14 @@ In a terminal it is one screen:
 
 Questions that nothing has earned stay hidden: no token field until the warden
 is reachable from elsewhere, no upstream address until it reports to one, no
-webhook shape until events go anywhere, and no signing secret unless the shape
-is `json`. A refusal names the field and puts the cursor in it.
+webhook shape until events go anywhere, no networks to name until the registry
+may open ports, and no signing secret unless the shape is `json`. A refusal
+names the field and puts the cursor in it.
+
+If something else is holding this machine's packets - ufw, firewalld - the
+firewall section says so and points at `warden firewall adopt`. It never takes
+over from the settings screen: that reads the other one's rules and shows them
+first, which is not something to slip into a form.
 
 It fits an 80 by 24 terminal; under 84 columns the labels move above the fields
 they name and nothing is cut off.
