@@ -27,6 +27,7 @@ anywhere.
 | [Projects](Projects) | A `warden.toml` beside the code, and `warden apply` |
 | [Events and webhooks](Events-and-webhooks) | Hearing about it as it happens, in chat or your own endpoint |
 | [Reverse proxy](Reverse-proxy) | Turning the registry into a Caddyfile, nginx or Traefik |
+| [Firewall](Firewall) | Deciding what may cross, and taking over from ufw or firewalld |
 | [Cluster](Cluster) | Several machines, one hub that knows them all |
 | [Docker](Docker) | The image, a compose file, and what a container can see |
 | [Updates](Updates) | Knowing a new version is out, and rolling it across a fleet |

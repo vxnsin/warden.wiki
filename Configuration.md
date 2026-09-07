@@ -150,6 +150,19 @@ events, so every node you want to hear from needs the setting.
 
 See [Events and webhooks](Events-and-webhooks).
 
+## The firewall
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `firewall_backend` | the machine's own | `nftables`, `iptables`, `pf` or `windows` |
+| `firewall_rollback` | `60` | Seconds to wait for a confirmation; 0 turns it off |
+| `firewall_from_registry` | `false` | Let the registry's ports be opened at all |
+| `firewall_allow_from` | empty | Networks a rule from the registry may open to |
+
+The last two are off and empty on purpose. Nothing declared is nothing allowed:
+a registry that could open ports out of the box would be a way around the
+firewall rather than a firewall. See [Firewall](Firewall).
+
 ## The fleet
 
 | Setting | Default | Meaning |

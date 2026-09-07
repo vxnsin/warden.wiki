@@ -10,6 +10,7 @@ Getting started
 While it runs
 - [Events and webhooks](Events-and-webhooks)
 - [Reverse proxy](Reverse-proxy)
+- [Firewall](Firewall)
 
 Several machines
 - [Cluster](Cluster)

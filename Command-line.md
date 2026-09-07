@@ -21,6 +21,7 @@ warden events          follow what happens, as it happens
 warden webhook         where events are posted, and whether it works
 
 warden apply           register everything a project's warden.toml asks for
+warden firewall        rules for what may cross
 warden export          write the reverse-proxy configuration
 
 warden ports           show what is listening on this machine
