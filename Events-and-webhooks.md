@@ -245,21 +245,27 @@ the moment it matters.
 
 ### What each shape does with them
 
-**Discord** puts the event name in the author line, the icon and the subject in
-the title, the sentence under it, the facts as inline fields, and the node in
-the footer — the node is the same on every message in the channel and does not
-deserve a field of its own.
+**Discord** puts the event name and the mascot in the author line, the icon and
+the subject in the title, the sentence under it, the facts as inline fields, and
+the node in the footer — the node is the same on every message in the channel
+and does not deserve a field of its own. Addresses are set as code, so they are
+not something to hunt for in the middle of a line.
 
 **Slack** wraps everything in one attachment, which is the only way Slack will
-draw a coloured bar down the side of a message. The facts go in a two-column
-field block, and the time is sent as `<!date^…>` so it renders in whichever
-timezone the person reading it is sitting in. The plain `text` is still there
-for phone notifications and for clients too old for blocks.
+draw a coloured bar down the side of a message. The mascot rides along as the
+section accessory, the facts go in a two-column field block, and the time is
+sent as `<!date^…>` so it renders in whichever timezone the person reading it is
+sitting in. The plain `text` is still there for phone notifications and for
+clients too old for blocks.
 
 **Teams** cannot be given a hex colour, so the header band takes the nearest
 tone the format has a name for — `good`, `warning`, `attention` — which comes
 from what the event means rather than from the colour you chose for it. The
-icon sits beside the subject, and the facts go in a fact set below.
+icon sits beside the subject, and the facts go in a fact set below. An adaptive
+card has no code spans, so an address there is written plainly.
+
+None of the three repeats what its own sentence already said: an address in the
+line is not an address in a field underneath it as well.
 
 ### Seeing all thirteen without waiting for them
 
