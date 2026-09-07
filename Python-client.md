@@ -142,6 +142,13 @@ to and onto that one. See [Cluster](Cluster#writing-to-one-node-through-the-hub)
 | `firewall_apply(rollback=...)` | `dict` with what was applied and when it rolls back |
 | `firewall_confirm()` | `int`, the snapshot that is now kept |
 | `firewall_restore(snapshot=...)` | `int`, the snapshot that was put back |
+| `fleet_firewall()` | `FleetFirewall` - every node, plus the ones that did not answer |
+| `fleet_firewall_rules(origin=...)` | `FleetRules` - every rule anywhere, each with its node |
+| `firewall_open_on(node, service, source=...)` | `dict` - the rule that node wrote down |
+| `firewall_close_on(node, name)` | `None` |
+| `firewall_apply_on(node, rollback=...)` · `firewall_confirm_on(node)` · `firewall_restore_on(node)` | `dict` |
+| `firewall_open_everywhere(service, source=...)` | `FleetFirewallResult` - one line per node |
+| `firewall_apply_fleet(rollback=...)` · `firewall_confirm_fleet()` · `firewall_restore_fleet()` | `FleetFirewallResult` |
 
 Everything but the first two needs `allow_remote_firewall` on the machine being
 asked, and still meets every bound a rule from the registry has to meet. See

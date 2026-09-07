@@ -499,10 +499,10 @@ the whole fleet instead of one warden.
 | Key | Action |
 | --- | --- |
 | `↑` `↓` `j` `k` | Move |
-| `tab` | Switch between services and ports |
+| `tab` | Step through services, ports and firewall rules |
 | `n` | Step through one node at a time, with `--all` |
 | `r` | Reload now |
-| `d` | Release the service, or stop the process |
+| `d` | Release the service, or stop the process. Nothing in the rules view: closing one is `warden firewall delete` |
 | `q` | Quit |
 
 The ports view works with no warden running at all: it falls back to reading the
@@ -536,14 +536,19 @@ reason it is safe to do this over ssh.
 
 | Flag | On | Meaning |
 | --- | --- | --- |
+| `--all` | `list`, `status` | Every warden in the fleet, through the hub |
+| `--all` | `open` | Every node that holds the service |
+| `--fleet` | `apply`, `confirm` | Every node, each applying to its own firewall |
+| `--node` | `open`, `delete`, `apply`, `confirm` | One node in the fleet, through the hub |
 | `--on` | `list`, `status`, `open` | Ask the warden at that address instead of this machine |
 | `--from` | `allow`, `deny`, `open`, `dev-mode` | Which address or network the rule is for |
 | `--origin` | `list` | Only rules that came from one place |
 | `--rollback` | `apply` | Seconds to wait for a confirmation; 0 turns it off |
 
-`--on` needs `allow_remote_firewall` on the machine being asked for anything
-that changes a rule. Reading is what a token already allows. See
-[Firewall](Firewall#from-another-machine).
+`--node`, `--all`, `--fleet` and `--on` all need `allow_remote_firewall` on the
+machine being asked, for anything that changes a rule. Reading is what a token
+already allows. A fleet-wide `apply` refuses to run without a rollback. See
+[Firewall](Firewall#the-whole-fleet-from-the-hub).
 
 ## Exit codes
 

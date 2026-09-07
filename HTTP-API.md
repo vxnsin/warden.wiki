@@ -33,6 +33,14 @@ from the same definitions the server uses, so it cannot drift.
 | `POST` | `/v1/firewall/apply` | API + switch | Make the rules true, `?rollback=` in seconds |
 | `POST` | `/v1/firewall/confirm` | API + switch | Keep what was applied |
 | `POST` | `/v1/firewall/restore` | API + switch | Put a snapshot back, `?snapshot=` |
+| `GET` | `/v1/fleet/firewall` | either | Every node's firewall at once |
+| `GET` | `/v1/fleet/firewall/rules` | either | Every rule anywhere, each carrying its node |
+| `POST` | `/v1/fleet/firewall/open` | API + switch | Open a service on every node that holds it |
+| `POST` | `/v1/fleet/firewall/apply` | API + switch | Every node applies its own; a rollback is required |
+| `POST` | `/v1/fleet/firewall/confirm` | API + switch | Keep it, everywhere |
+| `POST` | `/v1/fleet/firewall/{node}/open` | API + switch | Open on one named node |
+| `DELETE` | `/v1/fleet/firewall/{node}/rules/{name}` | API + switch | Take one rule out on one named node |
+| `POST` | `/v1/fleet/firewall/{node}/apply` | API + switch | Apply, confirm or restore on one named node |
 | `GET` | `/v1/update` | either | Whether a newer warden exists |
 | `POST` | `/v1/update` | either | Ask this warden to update itself |
 | `POST` | `/v1/fleet/update` | API | Ask every warden to update itself |

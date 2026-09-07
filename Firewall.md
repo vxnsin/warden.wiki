@@ -249,6 +249,98 @@ The rollback matters more here than at a keyboard: the caller is somewhere
 else, and a rule that shuts the door shuts it on them. `apply` arms it, a
 detached watchdog counts it down, and nothing is kept until `confirm`.
 
+## The whole fleet, from the hub
+
+One firewall at a time is what nobody does at forty machines. The hub sees all
+of them and can drive all of them:
+
+```sh
+warden firewall status --all            # one line per node
+warden firewall list --all              # every rule anywhere, with its node
+warden firewall open shop-api --all     # on every node that holds it
+warden firewall apply --fleet --rollback 120
+warden firewall confirm --fleet
+```
+
+```
+$ warden firewall status --all
+NODE      BACKEND   RULES  REGISTRY  REMOTE  ROLLING BACK
+build-01  nftables  12     3         yes     2m
+hub       nftables  8      0         yes     -
+web-02    iptables  0      0         no      -
+db-03 (http://db-03:7010) could not be reached
+```
+
+A node that did not answer is named rather than quietly left out — the same
+rule the rest of the fleet views follow.
+
+### Applying across a fleet
+
+```
+$ warden firewall apply --fleet --rollback 120
+NODE      RESULT   DETAIL
+build-01  applied  12 rules, rolling back at 14:22:31
+db-03     refused  changing the firewall over the API is switched off
+hub       applied  8 rules, rolling back at 14:22:31
+web-02    applied  4 rules, rolling back at 14:22:31
+
+3 of 4 applied
+`warden firewall confirm --fleet` keeps them; anything not confirmed puts itself back
+```
+
+Every node does it to its own firewall: its own snapshot, its own ruleset, its
+own watchdog counting down on its own machine. Nobody waits for anybody, and a
+node that refuses does not stop the rest.
+
+**A fleet-wide apply will not give up its rollback.** `--rollback 0` is refused,
+and it is the only place in warden where leaving the window out is not allowed.
+One wrong rule across forty machines is forty machines you cannot reach, and the
+watchdog on each of them is the only thing that opens them again without
+somebody driving there.
+
+**Confirming is a separate act.** The hub never confirms on its own, however
+cleanly every node reported — the point of the window is that a person checks
+they can still reach the machines. Anything left unconfirmed comes back by
+itself.
+
+### Opening a service everywhere it lives
+
+```
+$ warden firewall open shop-api --all
+NODE      RESULT   DETAIL
+build-01  opened   allow-shop-api - 8000 from 10.0.0.0/8
+hub       skipped  does not hold shop-api
+web-02    opened   allow-shop-api - 8143 from 10.0.0.0/8
+```
+
+A name means a different port on every machine, and nothing at all on most of
+them. The hub asks who holds it first; a node that never registered it is
+skipped and said so rather than treated as a failure. Each node still resolves
+its own port and its own lease, and each rule still meets every bound.
+
+### One node at a time
+
+```sh
+warden firewall open shop-api --node build-01
+warden firewall delete allow-shop-api --node build-01
+warden firewall apply --node build-01 --rollback 120
+warden firewall confirm --node build-01
+```
+
+`--node` goes through the hub. `--on http://host:7010` goes straight to one
+warden without a hub in the middle. Both end up asking the same machine, and
+that machine decides.
+
+### What the hub cannot do
+
+- **It cannot overrule `allow_remote_firewall`.** A node with it off refuses,
+  and the refusal is printed in that node's own words.
+- **It cannot send a rule.** `open` names a service; which port that is, and
+  for how long, is the node's own answer.
+- **It cannot get round the eight bounds.** They are checked where the rule is
+  built, which is on the node.
+- **It cannot confirm for you.** See above.
+
 ## When a service dies while the ruleset is applied
 
 warden closes the rule in its own book straight away, so it can never be
