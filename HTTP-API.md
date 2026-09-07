@@ -226,7 +226,20 @@ warden_pool_reserved 1
 warden_services{kind="backend"} 1
 warden_services{kind="frontend"} 1
 warden_nodes{status="online"} 2
+warden_firewall_rules{origin="registry"} 3
+warden_firewall_rules{origin="manual"} 4
+warden_firewall_rules_live 7
+warden_firewall_pending 2
+warden_firewall_rollback_armed 0
+warden_firewall_applied_total 12
+warden_firewall_rolled_back_total 1
 ```
+
+The firewall numbers come out of the store, not the kernel: whether the kernel
+agrees with the book is what `warden_firewall_pending` is for, and a fleet with
+drift is then a graph rather than a walk. The two totals are kept in a tally of
+their own rather than counted from the history, which is capped - a counter that
+quietly starts again is a counter that lies.
 
 Behind the same token as every other read. Left open on a warden bound to
 `0.0.0.0` it would hand out the shape of the whole fleet to anyone who asked, so
