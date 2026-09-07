@@ -169,6 +169,37 @@ warden firewall deny smb
 
 A bare port number works too, and `--proto udp` when it is not tcp.
 
+## A rule that closes itself
+
+```sh
+warden firewall allow 8443 --from 10.0.0.0/8 --for 2h
+warden firewall deny 25 --for 30m
+```
+
+`30s`, `15m`, `2h`, `1d`. When the time is up the rule is swept out of the book
+the same way a rule that borrowed a service's lease goes when the lease lapses
+— same sweep, same event, same line in the history.
+
+Before this, only two things could close themselves: a rule bound to a
+registration, and the `dev-mode` window. Opening one port for one afternoon
+meant opening it and remembering to close it, which is the failure every other
+part of this design refuses to allow.
+
+`warden firewall list` shows what is left in the `UNTIL` column, and
+`warden doctor` says how long the first one has:
+
+```
+note  2 rules closing on their own, the first of them in 19m
+```
+
+Worth knowing before one closes rather than after — a rule that goes on its own
+is the point of giving it a clock, and also the thing somebody forgets they did.
+
+**A swept rule is out of warden's book and still in the kernel** until the next
+`warden firewall apply`, exactly as [written down is not
+applied](#written-down-is-not-applied) describes. `warden firewall pending`
+counts it, and it is the same sentence in both places on purpose.
+
 ## Rules that belong to a service
 
 This is the part no other firewall tool can do, and the reason the registry and

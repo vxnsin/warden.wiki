@@ -587,6 +587,7 @@ reason it is safe to do this over ssh.
 | `--on` | `list`, `status`, `open` | Ask the warden at that address instead of this machine |
 | `--from` | `allow`, `deny`, `open`, `dev-mode` | Which address or network the rule is for |
 | `--limit` | `allow`, `deny` | How often it may happen: `10/second`, `6/minute` |
+| `--for` | `allow`, `deny`, `dev-mode` | How long it stays: `30s`, `15m`, `2h`, `1d` |
 | `--origin` | `list` | Only rules that came from one place |
 | `--rollback` | `apply` | Seconds to wait for a confirmation; 0 turns it off |
 
