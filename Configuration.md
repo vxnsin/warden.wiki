@@ -246,7 +246,7 @@ See [Events and webhooks](Events-and-webhooks).
 | `firewall_backend` | the machine's own | `nftables`, `iptables`, `pf` or `windows` |
 | `firewall_rollback` | `60` | Seconds to wait for a confirmation; 0 turns it off |
 | `firewall_from_registry` | `false` | Let the registry's ports be opened at all |
-| `firewall_allow_from` | empty | Networks a rule from the registry may open to |
+| `firewall_allow_from` | empty | Networks a rule from the registry may open to, either family |
 | `allow_remote_firewall` | `false` | Let a caller over the API change the rules |
 
 `firewall_from_registry` and `firewall_allow_from` are off and empty on

@@ -438,6 +438,50 @@ applied again. The kernel still holds it until the next `warden firewall
 apply`, and `warden doctor` says so. Re-applying a firewall without being asked
 is not something warden does quietly.
 
+## IPv6
+
+warden holds both families. What that means, in each place it could mean
+something different:
+
+**Declaring where the registry may open to.** `firewall_allow_from` takes v6
+networks, v4 networks, or both at once:
+
+```toml
+firewall_allow_from = ["10.0.0.0/8", "2001:db8::/32"]
+```
+
+**The bounds.** Every one of the eight is asked the same question of a v6
+address as of a v4 one. A v6 source is inside a v6 network and outside a v4 one
+— neither family contains the other, and asking is a refusal rather than a
+match. `::1` sits in the loopback list beside `127.0.0.1`, so a service bound to
+it is told there is nothing to open, in the same words. The pool bound is about
+ports and does not care which family it is.
+
+**The backends**, which is where they differ:
+
+| Backend | |
+| --- | --- |
+| nftables | Both families in one ruleset — `ip saddr` or `ip6 saddr`, chosen per rule |
+| pf | Takes a v6 address as it is |
+| Windows | Takes one too |
+| iptables | **Refuses the rule by name** |
+
+`iptables-restore` is IPv4. Handing it a table with a v6 address in it makes it
+refuse the whole table — which is every other rule as well — so warden refuses
+the one rule instead, and says which:
+
+```
+allow-shop-api names 2001:db8::/32, and iptables is IPv4 only -
+nftables holds both families in one ruleset
+```
+
+`ip6tables` exists, and warden does not drive it. Two rulesets that have to be
+applied and rolled back together is a second transaction to get right, and
+nftables already solves it on every machine that has a choice.
+
+**Adopting.** ufw writes a v6 twin beside every v4 rule; warden reads both and
+keeps one, because the pair is one decision written twice.
+
 ## What this needs
 
 Root, or an elevated prompt on Windows. Every backend says which it is rather
