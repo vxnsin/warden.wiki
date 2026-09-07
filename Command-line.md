@@ -496,18 +496,53 @@ build-01  http://build-01:7010  9000-9099  0.1.0    online  4s ago
 The dashboard. `--interval` sets the refresh in seconds, default 2. `--all` shows
 the whole fleet instead of one warden.
 
-Three tabs across the top - Services, Ports, Firewall - the same bar the setup
-screen has.
+Four tabs across the top — Services, Ports, Firewall, Nodes — the same bar the
+setup screen has.
 
 | Key | Action |
 | --- | --- |
 | `↑` `↓` `j` `k` | Move |
-| `tab` | Step through the tabs: services, ports, firewall rules |
+| `tab` | Step through the tabs |
 | `ctrl+left` `ctrl+right` | The same, either way round |
 | `n` | Step through one node at a time, with `--all` |
+| `a` | Register a service, or write a firewall rule |
+| `d` | Release, stop, close or forget — whatever the tab is showing |
 | `r` | Reload now |
-| `d` | Release the service, or stop the process. Nothing in the rules view: closing one is `warden firewall delete` |
 | `q` | Quit |
+
+### Adding things
+
+`a` opens a small form, and what it asks for depends on the tab:
+
+**Services** — name, kind, project, and a port if you want a particular one.
+Leave the port empty and warden picks a free one, exactly as `warden register`
+does. With `--all` there is a fifth field for which node should hand it out.
+
+**Firewall** — a port, a range, or a catalogue name (`ssh`, `https`); the action;
+and which network it is for. It writes the rule down, the same way
+`warden firewall allow` does — **nothing is applied** until
+`warden firewall apply`.
+
+**Ports and Nodes** have nothing to add and say so. A socket is opened by a
+process, and a warden announces itself.
+
+### Taking things away
+
+`d` asks first, every time:
+
+| Tab | What `d` does |
+| --- | --- |
+| Services | Release the port, on the node holding it |
+| Ports | Stop the process, on the machine it is running on |
+| Firewall | Close the rule. It stays in the kernel until the next apply, and the dialog says so |
+| Nodes | Forget the warden. It comes back on its own if it is still reporting |
+
+### What it needs from the machine
+
+Registering and releasing need the API token, as they always have. Writing or
+closing a firewall rule needs `allow_remote_firewall` on the machine being
+asked — the dashboard is a caller like any other, and the refusal comes back in
+that machine's own words.
 
 The ports view works with no warden running at all: it falls back to reading the
 machine directly, says so in the subtitle, and `d` stops a process the same way

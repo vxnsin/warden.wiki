@@ -29,6 +29,7 @@ from the same definitions the server uses, so it cannot drift.
 | `GET` | `/v1/firewall` | either | Backend, rule counts, what is waiting to roll back |
 | `GET` | `/v1/firewall/rules` | either | Every rule, `?origin=` to filter |
 | `POST` | `/v1/firewall/open` | API + switch | Open the port a registered service holds |
+| `POST` | `/v1/firewall/rules` | API + switch | Write a rule down by hand, like `warden firewall allow` |
 | `DELETE` | `/v1/firewall/rules/{name}` | API + switch | Take one rule back out |
 | `POST` | `/v1/firewall/apply` | API + switch | Make the rules true, `?rollback=` in seconds |
 | `POST` | `/v1/firewall/confirm` | API + switch | Keep what was applied |
@@ -39,6 +40,7 @@ from the same definitions the server uses, so it cannot drift.
 | `POST` | `/v1/fleet/firewall/apply` | API + switch | Every node applies its own; a rollback is required |
 | `POST` | `/v1/fleet/firewall/confirm` | API + switch | Keep it, everywhere |
 | `POST` | `/v1/fleet/firewall/{node}/open` | API + switch | Open on one named node |
+| `POST` | `/v1/fleet/firewall/{node}/rules` | API + switch | Write a rule down on one named node |
 | `DELETE` | `/v1/fleet/firewall/{node}/rules/{name}` | API + switch | Take one rule out on one named node |
 | `POST` | `/v1/fleet/firewall/{node}/apply` | API + switch | Apply, confirm or restore on one named node |
 | `GET` | `/v1/update` | either | Whether a newer warden exists |

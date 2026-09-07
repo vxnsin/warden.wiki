@@ -205,7 +205,9 @@ machine being asked, and it is off out of the box:
 warden settings set allow_remote_firewall true
 ```
 
-Without it, every change comes back `403`:
+That covers everything a caller can change: opening a registered service's
+port, writing a rule down by hand, applying, confirming, restoring. Without it,
+each of them comes back `403`:
 
 ```
 changing the firewall over the API is switched off -

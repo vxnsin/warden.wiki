@@ -138,6 +138,7 @@ to and onto that one. See [Cluster](Cluster#writing-to-one-node-through-the-hub)
 | `firewall()` | `FirewallStatus` |
 | `firewall_rules(origin=...)` | `list[Rule]` |
 | `firewall_open(service, source=..., comment=...)` | `Rule` |
+| `firewall_write(what, action=..., source=..., node=...)` | `dict` - the rule that was written down |
 | `firewall_close(name)` | `None` |
 | `firewall_apply(rollback=...)` | `dict` with what was applied and when it rolls back |
 | `firewall_confirm()` | `int`, the snapshot that is now kept |
