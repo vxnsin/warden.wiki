@@ -560,6 +560,7 @@ warden firewall deny 8080
 warden firewall open shop-api           # the port the registry handed out
 warden firewall dev-mode --from 10.0.0.0/8 --for 2
 warden firewall export                  # what it would become, without applying
+warden firewall pending                 # what is written down and not yet live
 warden firewall apply                   # and it rolls back unless confirmed
 warden firewall confirm
 warden firewall restore
@@ -568,9 +569,10 @@ warden firewall status
 warden firewall delete allow-shop-api
 ```
 
-Nothing is applied by writing a rule down. `export` shows what the ruleset
-would become, `apply` takes a snapshot first and arms a rollback, and `confirm`
-is what keeps it. A change nobody confirms undoes itself — which is the whole
+Nothing is applied by writing a rule down. `pending` says which rules are in the
+book and not in the kernel, `export` shows what the ruleset would become,
+`apply` takes a snapshot first and arms a rollback, and `confirm` is what keeps
+it. A change nobody confirms undoes itself — which is the whole
 reason it is safe to do this over ssh.
 
 | Flag | On | Meaning |

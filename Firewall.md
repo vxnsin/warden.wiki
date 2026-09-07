@@ -343,6 +343,51 @@ that machine decides.
   built, which is on the node.
 - **It cannot confirm for you.** See above.
 
+## Written down is not applied
+
+Writing a rule down does not put it in the kernel. `warden firewall allow` says
+so once, and after that nothing does — so a machine with three rules sitting in
+the book since yesterday looks exactly like a machine with three rules in force.
+
+```
+$ warden firewall pending
+  +  allow-shop-api
+  +  allow-grafana
+  -  deny-8080
+
+last applied 19h ago  -  `warden firewall apply` makes them true
+```
+
+`+` is written down and not live, `-` is live and no longer written down. The
+second one is why this is a real answer rather than a guess at timestamps: a
+rule that was closed leaves no timestamp behind at all.
+
+warden knows because it writes down what it applied, at the moment it applies
+it. Not what the kernel holds — that is the kernel's business, and asking it
+would mean translating four dialects back into rules. What this compares is
+what warden last made true against what warden now says is true.
+
+### After a rollback it says it does not know
+
+```
+$ warden firewall pending
+nothing has been applied from here, so there is nothing to compare against
+```
+
+A rollback puts back a snapshot — a ruleset warden did not compose and cannot
+name. Rather than claim the rules in its book are live, it says it has nothing
+to compare against until the next apply. The same answer comes back on a
+machine that has never applied at all.
+
+### Where else it says so
+
+- **`warden doctor`** — a note, and a warning once the last apply is more than
+  a day old. "The rule you wrote is not in force" is the answer to *why is this
+  not working* more often than any other single thing.
+- **`warden firewall status`**, and `status --all`, which grows a `PENDING`
+  column so drift across a fleet is one command rather than a walk.
+- **The dashboard's firewall view**, in the line under the table.
+
 ## When a service dies while the ruleset is applied
 
 warden closes the rule in its own book straight away, so it can never be
