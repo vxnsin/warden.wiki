@@ -723,6 +723,58 @@ and points at `warden ls` rather than ending in a traceback.
 **A warden that is already running keeps the settings it started with.** It
 reads them once, at startup. Restart it to pick up a new webhook or pool.
 
+## warden state
+
+Take this machine's registrations and firewall rules somewhere else.
+
+```sh
+warden state export > machine.json
+warden state import machine.json --dry-run
+warden state import machine.json
+```
+
+**What travels is what somebody wrote down**: which services hold which ports,
+and which rules decide what crosses. Not the history — that is a record of what
+happened on *that* machine and means nothing on another one. Not the snapshots
+either: a snapshot is some other firewall's ruleset, and restoring one onto a
+different machine is the single thing the whole firewall design exists to make
+impossible by accident.
+
+### A row at a time
+
+```
+$ warden state import machine.json --dry-run
+  service  docs
+  rule     allow-ssh
+  skipped  shop-api - already registered here
+  skipped  allow-8443 - already written down here
+
+2 would land, 2 would not - nothing was written
+```
+
+A name already registered here, or a port this machine does not hand out, is
+one row's problem rather than a reason to refuse the other forty — and every
+one that does not land is named. `--dry-run` says all of it and writes nothing.
+
+| Flag | Meaning |
+| --- | --- |
+| `--dry-run` | Say what would land, and land nothing |
+| `--any-port` | Let a service whose port is outside this machine's pool take a free one instead |
+
+Without `--any-port`, a registration whose port this machine does not hand out
+is skipped. The pool belongs to the machine, and an imported row does not get
+to widen it.
+
+**Rules land written down, not applied.** `warden firewall apply` is still the
+step that makes them true, and the import says so rather than letting somebody
+assume otherwise.
+
+### The shape
+
+The file carries a `shape` number and the version that wrote it. A file from a
+later warden whose shape this one does not know is refused by name rather than
+read hopefully.
+
 ## warden settings
 
 Opens the same screen `warden setup` uses, over what is already written down —
