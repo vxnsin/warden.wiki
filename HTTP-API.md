@@ -29,7 +29,7 @@ from the same definitions the server uses, so it cannot drift.
 | `GET` | `/v1/firewall` | either | Backend, rule counts, what is waiting to roll back |
 | `GET` | `/v1/firewall/rules` | either | Every rule, `?origin=` to filter |
 | `POST` | `/v1/firewall/open` | API + switch | Open the port a registered service holds |
-| `POST` | `/v1/firewall/rules` | API + switch | Write a rule down by hand, like `warden firewall allow` |
+| `POST` | `/v1/firewall/rules` | API + switch | Write a rule down by hand, like `warden firewall allow`; takes a `limit` |
 | `DELETE` | `/v1/firewall/rules/{name}` | API + switch | Take one rule back out |
 | `POST` | `/v1/firewall/apply` | API + switch | Make the rules true, `?rollback=` in seconds |
 | `POST` | `/v1/firewall/confirm` | API + switch | Keep what was applied |

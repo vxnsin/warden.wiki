@@ -112,6 +112,49 @@ kept
 ufw is off
 ```
 
+## A rate on a rule
+
+```sh
+warden firewall allow ssh --from 10.0.0.0/8 --limit 6/minute
+warden firewall allow 8080 --limit 10/second
+```
+
+A count and a span: `second`, `minute`, `hour` or `day`. Anything else is
+refused at the model rather than written into a ruleset, because a field
+somebody can put anything into ends up in a ruleset.
+
+| Backend | What it becomes |
+| --- | --- |
+| nftables | `limit rate 6/minute` before the verdict, so what exceeds it falls through to the chain policy |
+| iptables | `-m limit --limit 6/minute` |
+| pf | `keep state (max-src-conn-rate 6/60)` — counted per source address, which is the closest thing pf has |
+| Windows | **refused by name** |
+
+The Windows firewall has no rate limit. Applying the rule without it would mean
+the same rule lets a great deal more through on that machine than on any other,
+and nothing would say so — so the rule is refused with its name in the message
+instead.
+
+### Adopting a ufw LIMIT rule
+
+ufw's `LIMIT` is an allow with a brake: six attempts in thirty seconds and the
+seventh is dropped. warden used to recognise the word, fail to translate it, and
+name the rule in the report as untranslated — which is honest, and still means
+somebody who was rate-limiting ssh before adopting warden was not afterwards.
+
+It is now carried over as `12/minute`, the same rate written the way warden and
+all three backends can say it, and the original ufw line is kept in the rule's
+comment:
+
+```
+$ warden firewall list
+NAME       DIR  ACTION  WHAT          FROM  RATE       ORIGIN    UNTIL
+allow-22   in   allow   tcp/22 (ssh)  any   12/minute  adopted   -
+```
+
+warden counts rates; ufw counts hits in a window. The rate is the nearest thing,
+not the same thing, which is why the line it came from stays in the comment.
+
 ## Named services
 
 ```sh
