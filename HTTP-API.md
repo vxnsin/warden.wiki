@@ -53,8 +53,11 @@ from the same definitions the server uses, so it cannot drift.
 | `DELETE` | `/v1/fleet/services/{node}/{name}` | API | Release a port there |
 | `DELETE` | `/v1/fleet/listeners/{node}/{pid}` | API | Stop a process there |
 
-"API" means `WARDEN_TOKEN`, "cluster" means `WARDEN_CLUSTER_TOKEN`, "either"
-accepts both. A check is skipped entirely when the corresponding setting is
+"API" means a token that may change this kind of thing, "cluster" means
+`WARDEN_CLUSTER_TOKEN`, "either" accepts both. Which kind is which is what
+[token scopes](Configuration#tokens-that-reach-only-as-far-as-they-say) decide:
+a `registry` token registers, a `firewall` token writes rules, and a single
+`WARDEN_TOKEN` still does both. A check is skipped entirely when the corresponding setting is
 empty. "switch" means `allow_remote_firewall`, which is off out of the box:
 reading the rules is what a token already allows, changing them is a decision
 the machine has to have made. See [Firewall](Firewall#from-another-machine).

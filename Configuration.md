@@ -130,7 +130,8 @@ were taken outside the registry.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `token` | empty | Guards everything, including anything that changes state |
+| `token` | empty | One token that reaches everywhere, including the firewall |
+| `tokens` | empty | Named tokens, each reaching only as far as it says |
 | `cluster_token` | empty | The secret wardens use with each other: announcing, and reading |
 | `allow_kill` | `false` | Let the API stop processes |
 | `allow_remote_update` | `false` | Let a caller ask this warden to update itself |
@@ -147,6 +148,69 @@ you say the machine should be reachable.
 otherwise let anyone holding the token end processes on that machine, a far
 bigger thing to hand out than a port number. `warden kill` on the command line is
 unaffected; it acts locally and never asks the API.
+
+### Tokens that reach only as far as they say
+
+One `token` opens everything: it registers a service, it writes a firewall rule,
+it applies a ruleset across a fleet. That was fine while the API only handed out
+ports inside a pool. Handing a deploy script that token now hands it the
+firewall of every machine it can reach.
+
+So a token can be given a name and a reach:
+
+```toml
+tokens = [
+  { name = "deploy",  scope = "registry", secret = "..." },
+  { name = "grafana", scope = "read",     secret = "..." },
+  { name = "walls",   scope = "firewall", secret = "..." },
+]
+```
+
+or, where the environment is what configures the machine:
+
+```sh
+WARDEN_TOKENS="deploy:registry:s3cret, grafana:read:hunter2"
+```
+
+`name:scope:secret`, and the secret is everything after the second colon — so a
+secret with colons in it needs no escaping.
+
+| Scope | Reaches |
+| --- | --- |
+| `read` | Anything that only looks: services, pool, history, rules, the fleet views |
+| `registry` | Registering, renewing, releasing, stopping a process — and reading |
+| `firewall` | Writing, closing, applying, confirming and restoring rules — and reading |
+| `all` | Everything. What a single `token` has always meant |
+
+Reading is the floor: a token that may change a thing may also look at it, and
+never needs a second token to see what it just did.
+
+A refusal says which token and how far it reaches, because "403" on its own has
+sent more than one person looking for the wrong problem:
+
+```
+the token 'deploy' may only registry, and this is a firewall thing to do
+```
+
+**Nothing changes for a machine that has not asked for this.** A single `token`
+is still a token that reaches everywhere, and a machine with neither still asks
+for nothing on loopback, exactly as before.
+
+### Which token asked
+
+Named tokens are also the first time warden can say *who*. Every change records
+the name of the token it arrived with, and `warden history` shows it:
+
+```
+WHEN     WHAT        SERVICE   KIND     ADDRESS         PID   ASKED BY
+2m ago   registered  shop-api  backend  10.4.0.7:8000   4242  deploy
+5m ago   released    docs      docs     10.4.0.7:8002   -     at the machine
+```
+
+"at the machine" is somebody running `warden release` on the machine itself.
+There is no token at a keyboard, so there is nobody to name — and the column
+only appears where at least one row has a name.
+
 
 ## Events going out
 
