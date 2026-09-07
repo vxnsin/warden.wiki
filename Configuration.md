@@ -27,10 +27,27 @@ pool.
 `WARDEN_CONFIG` points somewhere else, which is how two wardens on one machine
 keep out of each other's way.
 
-## Seeing what is in effect
+## Seeing and changing what is in effect
+
+`warden settings` opens the same screen `warden setup` uses, over what is
+already written down. Naming a part goes straight there:
 
 ```sh
-$ warden settings
+warden settings            # the screen, on the first tab
+warden settings embed      # what each event looks like in a chat window
+warden settings firewall   # which backend, and how long before it rolls back
+```
+
+The parts are `ports`, `reach`, `fleet`, `events`, `embed`, `firewall` and
+`risk` — `ctrl+left` and `ctrl+right` move between them. Leaving with `ctrl+s`
+writes over the file rather than replacing it, so a setting the screen never
+asks about survives.
+
+Without a terminal — a script, a build machine — it prints the table instead,
+and `--plain` or `warden settings list` asks for that on purpose:
+
+```sh
+$ warden settings --plain
 SETTING     VALUE       FROM
 host        127.0.0.1   default
 port        7010        config file
@@ -39,14 +56,14 @@ pool_end    4099        config file
 token       set         environment
 ```
 
-The FROM column is the point of the command. "Why is the pool 4000-4099 when the
+The FROM column is the point of the table. "Why is the pool 4000-4099 when the
 file says otherwise" is the question that costs an afternoon, and this answers
 it. Secrets show as `set` rather than being printed.
 
 ```sh
 warden settings set pool_end 4199
 warden settings unset probe        # back to its default
-warden settings --json            # for a script
+warden settings --json             # for a script
 ```
 
 A value is checked before it is written, so the file never holds something warden
@@ -142,6 +159,9 @@ unaffected; it acts locally and never asks the API.
 | `webhook_colours` | empty | `node.stale=#e5544b`, one event at a time |
 | `webhook_titles` | empty | `node.stale=has stopped answering`, the words after the subject |
 
+`warden settings embed` edits the last two against a preview of the message,
+which is easier than writing an inline table by hand.
+
 `webhook_events` takes a whole scope (`firewall.*`), a full name
 (`node.stale`), or the bare name a port event had in 0.2.0 (`registered`), in
 any mix. A name that is none of those is refused by name rather than quietly
@@ -162,10 +182,16 @@ See [Events and webhooks](Events-and-webhooks).
 | `firewall_rollback` | `60` | Seconds to wait for a confirmation; 0 turns it off |
 | `firewall_from_registry` | `false` | Let the registry's ports be opened at all |
 | `firewall_allow_from` | empty | Networks a rule from the registry may open to |
+| `allow_remote_firewall` | `false` | Let a caller over the API change the rules |
 
-The last two are off and empty on purpose. Nothing declared is nothing allowed:
-a registry that could open ports out of the box would be a way around the
-firewall rather than a firewall. See [Firewall](Firewall).
+`firewall_from_registry` and `firewall_allow_from` are off and empty on
+purpose. Nothing declared is nothing allowed: a registry that could open ports
+out of the box would be a way around the firewall rather than a firewall.
+
+`allow_remote_firewall` is a separate decision about *who may ask*. Reading the
+rules over the API is what a token already allows; changing them needs this,
+and `warden doctor` fails a warden that has it set, listens beyond loopback and
+asks for no token. See [Firewall](Firewall).
 
 ## The fleet
 

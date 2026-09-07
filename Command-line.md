@@ -382,11 +382,27 @@ delivered  7
 | Flag | Meaning |
 | --- | --- |
 | `--test` | Post one made-up event from this machine now |
+| `--event` | Which one to make up, like `node.stale` |
+| `--all` | Post one of every event there is, in order |
 
-Without `--test` the answer comes from the warden that is running. With it, the
-post goes out from this machine using this machine's settings — which is what
-`warden setup` has just written, and a different thing. If the two disagree, the
-running warden has not been restarted.
+Without any of them the answer comes from the warden that is running. With
+them, the post goes out from this machine using this machine's settings — which
+is what `warden setup` has just written, and a different thing. If the two
+disagree, the running warden has not been restarted.
+
+```sh
+$ warden webhook --all
+port.registered       posted
+port.renewed          posted
+...
+firewall.restored     posted
+to https://discord.com/api/webhooks/...
+```
+
+Thirteen made-up events, one at a time and in order, because a chat window
+shows them in the order they land. Nothing is registered and nothing changes:
+only the message is real. It is the quickest way to see what your colours and
+words look like where they will actually be read.
 
 The address is always shown cut back to its host. A webhook URL is a credential
 and its path is the half worth stealing.
@@ -493,6 +509,42 @@ The ports view works with no warden running at all: it falls back to reading the
 machine directly, says so in the subtitle, and `d` stops a process the same way
 `warden kill` does. The services view still needs a registry.
 
+## warden firewall
+
+Rules for what may cross. [Firewall](Firewall) has the whole of it; this is the
+shape of the commands.
+
+```sh
+warden firewall list                    # every rule, and where each came from
+warden firewall allow ssh --from 10.0.0.0/8
+warden firewall deny 8080
+warden firewall open shop-api           # the port the registry handed out
+warden firewall dev-mode --from 10.0.0.0/8 --for 2
+warden firewall export                  # what it would become, without applying
+warden firewall apply                   # and it rolls back unless confirmed
+warden firewall confirm
+warden firewall restore
+warden firewall adopt                   # take over from ufw or firewalld
+warden firewall status
+warden firewall delete allow-shop-api
+```
+
+Nothing is applied by writing a rule down. `export` shows what the ruleset
+would become, `apply` takes a snapshot first and arms a rollback, and `confirm`
+is what keeps it. A change nobody confirms undoes itself — which is the whole
+reason it is safe to do this over ssh.
+
+| Flag | On | Meaning |
+| --- | --- | --- |
+| `--on` | `list`, `status`, `open` | Ask the warden at that address instead of this machine |
+| `--from` | `allow`, `deny`, `open`, `dev-mode` | Which address or network the rule is for |
+| `--origin` | `list` | Only rules that came from one place |
+| `--rollback` | `apply` | Seconds to wait for a confirmation; 0 turns it off |
+
+`--on` needs `allow_remote_firewall` on the machine being asked for anything
+that changes a rule. Reading is what a token already allows. See
+[Firewall](Firewall#from-another-machine).
+
 ## Exit codes
 
 `0` on success, `1` on any refusal, with the reason on standard error. The
@@ -577,10 +629,12 @@ Asks the handful of questions that matter and writes the answers to the config
 file. It keeps any setting it did not ask about. See
 [Configuration](Configuration).
 
-In a terminal it is one screen:
+In a terminal it is one screen in seven tabs — Ports, Reach, Fleet, Events,
+Embed, Firewall, Risk:
 
 | Key | Action |
 | --- | --- |
+| `ctrl+left` `ctrl+right` | Move between tabs |
 | `tab` `shift+tab` | Move between fields |
 | `space` | Toggle a switch or a tick box |
 | `enter` | Open a menu, or pick from it |
@@ -595,8 +649,12 @@ webhook shape until events go anywhere, no networks to name until the registry
 may open ports, and no signing secret unless the shape is `json`. A refusal
 names the field and puts the cursor in it.
 
+The Embed tab picks one of the thirteen events, takes a colour and the words
+that follow the subject, and draws the message it would send underneath as you
+type. See [Events and webhooks](Events-and-webhooks#how-a-message-looks-one-event-at-a-time).
+
 If something else is holding this machine's packets - ufw, firewalld - the
-firewall section says so and points at `warden firewall adopt`. It never takes
+firewall tab says so and points at `warden firewall adopt`. It never takes
 over from the settings screen: that reads the other one's rules and shows them
 first, which is not something to slip into a form.
 
@@ -617,14 +675,27 @@ reads them once, at startup. Restart it to pick up a new webhook or pool.
 
 ## warden settings
 
-Every setting, its value, and which source that value came from.
+Opens the same screen `warden setup` uses, over what is already written down —
+or prints the table where there is no terminal to draw on.
 
 ```sh
-warden settings                    # the table
+warden settings                    # the screen, on the first tab
+warden settings embed              # straight to one part of it
+warden settings --plain            # the table, with where each value came from
+warden settings list               # the same table, asked for on purpose
 warden settings --json             # the same as data
 warden settings set pool_end 4199  # write one to the config file
 warden settings unset probe        # take it back out
 ```
+
+The parts are `ports`, `reach`, `fleet`, `events`, `embed`, `firewall` and
+`risk`. Leaving with `ctrl+s` writes over the file rather than replacing it, so
+a setting the screen never asks about survives — which is the difference from
+`warden setup`.
+
+Without a terminal — a script, a build machine, a cron job with `TERM` unset —
+it prints the table instead of trying to draw. Every script that ran
+`warden settings` before still gets exactly what it got.
 
 `set` types and checks the value before writing it, so the file never holds
 something warden would refuse to start with, and it says so when the environment

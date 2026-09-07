@@ -3,12 +3,16 @@
 warden can tell you when a newer version exists, and a hub can ask every machine
 in a fleet to go and fetch it.
 
-## Is there a newer one?
+## Is there a newer one, and what would fetch it?
 
 ```sh
 $ warden update
-warden 0.2.0 is out, this is 0.1.0
-https://github.com/vxnsin/warden/releases/tag/v0.2.0
+warden 0.4.0 is out, this is 0.3.0
+https://github.com/vxnsin/warden/releases/tag/v0.4.0
+
+installed as uv tool - ~/.local/share/uv/tools/warden-ports
+to update: uv tool upgrade warden-ports
+`warden update --apply` runs it here.
 ```
 
 A running warden asks GitHub for the newest release every six hours and keeps
@@ -27,16 +31,57 @@ Turn the check off entirely with `WARDEN_UPDATE_CHECK=false`. It is the only
 thing warden sends anywhere, it fails silently when the machine is offline, and
 it never blocks a command.
 
+### How it knows the command
+
+From where the process actually lives. Guessing wrong between `uv tool upgrade`
+and `pip install -U` installs a second copy beside the one you are running, and
+then a version number stops meaning anything.
+
+| Where warden is | What it says |
+| --- | --- |
+| `uv/tools/warden-ports` | `uv tool upgrade warden-ports` |
+| `pipx/venvs/warden-ports` | `pipx upgrade warden-ports` |
+| a project `.venv` with a `uv.lock` beside it | `uv sync --upgrade-package warden-ports` |
+| a project `.venv` without one | `<that interpreter> -m pip install --upgrade warden-ports` |
+| a checkout | `git pull && uv sync` — printed, never run |
+| a container | `docker pull ghcr.io/vxnsin/warden:latest` — printed, never run |
+| anywhere else | `<this interpreter> -m pip install --upgrade warden-ports` |
+
+The last two are advice rather than commands warden will run: one is two
+commands and a shell, the other has to happen outside the container it is
+about. `warden update --apply` prints them and stops.
+
+`warden doctor` says the same thing, so a machine that is behind explains
+itself without being asked twice.
+
+### Installed under the wrong name
+
+warden publishes as **`warden-ports`** — `warden` on PyPI is an unrelated
+project. A copy installed as `warden` is told to replace itself rather than
+upgrade:
+
+```
+installed as `warden`, which is a different project on PyPI; this one
+publishes as `warden-ports`
+to update: uv tool uninstall warden && uv tool install warden-ports
+```
+
+Upgrading that name would fetch somebody else's program. Replacing it also
+clears a stale copy shadowing the new one on `PATH`, which is how a machine
+ends up reporting a version it stopped running weeks ago.
+
 ## Updating one machine
 
 ```sh
 $ warden update --apply
 Update the warden at http://127.0.0.1:7010? [y/N]: y
-Successfully installed warden-0.2.0
+Successfully installed warden-ports-0.4.0
 ```
 
-This runs the update command **that machine** is configured with, and nothing
-else.
+This runs the command that machine would print — or the one it is configured
+with, if `WARDEN_UPDATE_COMMAND` is set. What is written down always wins:
+somebody who wrote a command knows something about the machine that no amount
+of looking would find.
 
 ## Updating a fleet
 
@@ -75,10 +120,12 @@ machine being asked:
 | Setting | Without it |
 | --- | --- |
 | `WARDEN_ALLOW_REMOTE_UPDATE=true` | `403`, "updating over the API is switched off" |
-| `WARDEN_UPDATE_COMMAND` | `403`, "does not know how to update itself" |
+| `WARDEN_UPDATE_COMMAND` | only where the machine has no single command of its own - a checkout, a container |
 
-Both default to off. A warden you have not deliberately configured for this will
-refuse, and say so.
+`WARDEN_ALLOW_REMOTE_UPDATE` defaults to off, so a warden you have not
+deliberately configured for this refuses and says so. `WARDEN_UPDATE_COMMAND`
+is no longer required: a machine that knows how it was installed knows what to
+run. One where that is not a single command still has to be told.
 
 ## Choosing the command
 
@@ -126,7 +173,7 @@ git said, which is the point of passing the output back.
 | `WARDEN_UPDATE_REPO` | `vxnsin/warden` | Which repository to ask about |
 | `WARDEN_UPDATE_INTERVAL` | `21600` | Seconds between checks, at least 300 |
 | `WARDEN_ALLOW_REMOTE_UPDATE` | `false` | Let a caller ask this warden to update itself |
-| `WARDEN_UPDATE_COMMAND` | empty | What updating means on this machine |
+| `WARDEN_UPDATE_COMMAND` | empty | What updating means here, when how it was installed is not enough |
 
 ## Endpoints
 

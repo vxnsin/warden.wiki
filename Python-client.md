@@ -131,6 +131,22 @@ Without arguments it reads `WARDEN_URL` and `WARDEN_TOKEN`, falling back to
 `node=` on the write methods puts the request through the warden you are talking
 to and onto that one. See [Cluster](Cluster#writing-to-one-node-through-the-hub).
 
+### The firewall
+
+| Method | Returns |
+| --- | --- |
+| `firewall()` | `FirewallStatus` |
+| `firewall_rules(origin=...)` | `list[Rule]` |
+| `firewall_open(service, source=..., comment=...)` | `Rule` |
+| `firewall_close(name)` | `None` |
+| `firewall_apply(rollback=...)` | `dict` with what was applied and when it rolls back |
+| `firewall_confirm()` | `int`, the snapshot that is now kept |
+| `firewall_restore(snapshot=...)` | `int`, the snapshot that was put back |
+
+Everything but the first two needs `allow_remote_firewall` on the machine being
+asked, and still meets every bound a rule from the registry has to meet. See
+[Firewall](Firewall#from-another-machine).
+
 ### Updates
 
 | Method | Returns |

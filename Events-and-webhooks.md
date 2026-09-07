@@ -195,7 +195,18 @@ receiver routing on it since 0.2.0 keeps working. The scope is beside it.
 
 Each event comes with a colour and the words that follow the subject — green
 for a node reporting in, red for one going quiet. Naming one changes that one
-and leaves the other twelve alone:
+and leaves the other twelve alone.
+
+The Embed tab of `warden settings` picks an event, takes a colour and the
+words, and draws the message it would send underneath as you type:
+
+```sh
+warden settings embed
+```
+
+<img src="https://raw.githubusercontent.com/vxnsin/warden/main/assets/setup-embed.svg" alt="the embed tab" width="900">
+
+It writes the same two settings, which can be set by hand instead:
 
 ```sh
 warden settings set webhook_colours "node.stale=#e5544b, port.moved=#c8892a"
@@ -211,6 +222,13 @@ build-01 has stopped answering
 | `webhook_colours` | The stripe on a Discord embed and a Teams card. `#4c9a5b` or `4c9a5b` |
 | `webhook_titles` | The words after the subject, in every shape that shows words |
 
+In `warden.toml` both are inline tables, one entry per event:
+
+```toml
+webhook_colours = { "node.stale" = "#e5544b", "port.moved" = "#c8892a" }
+webhook_titles = { "node.stale" = "has stopped answering" }
+```
+
 A colour that is not one keeps the colour it came with, rather than posting
 something the far end will refuse: losing the stripe beats losing the message.
 
@@ -220,6 +238,26 @@ that should look — which is the point of having it.
 There is no template to write. A shape that can be edited freely is a shape
 that can be edited into invalid JSON, and a broken embed is not noticed until
 the moment it matters.
+
+### Seeing all thirteen without waiting for them
+
+```sh
+warden webhook --all                 # one made-up event of each kind, in order
+warden webhook --event node.stale    # just that one
+warden webhook --test                # one port.registered, as before
+```
+
+Posted one at a time and in order, because a chat window shows them in the
+order they land. Nothing is registered, nothing changes: the events are made
+up on the spot, and only the message is real.
+
+```
+port.registered       posted
+port.renewed          posted
+...
+firewall.restored     posted
+to https://discord.com/api/webhooks/...
+```
 
 ### Checking it really came from you
 

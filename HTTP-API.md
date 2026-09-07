@@ -26,6 +26,13 @@ from the same definitions the server uses, so it cannot drift.
 | `DELETE` | `/v1/nodes/{name}` | API | Forget a warden |
 | `GET` | `/v1/fleet/services` | either | Everything the fleet holds, plus what did not answer |
 | `GET` | `/v1/fleet/services/{node}/{name}` | either | One service on one named node |
+| `GET` | `/v1/firewall` | either | Backend, rule counts, what is waiting to roll back |
+| `GET` | `/v1/firewall/rules` | either | Every rule, `?origin=` to filter |
+| `POST` | `/v1/firewall/open` | API + switch | Open the port a registered service holds |
+| `DELETE` | `/v1/firewall/rules/{name}` | API + switch | Take one rule back out |
+| `POST` | `/v1/firewall/apply` | API + switch | Make the rules true, `?rollback=` in seconds |
+| `POST` | `/v1/firewall/confirm` | API + switch | Keep what was applied |
+| `POST` | `/v1/firewall/restore` | API + switch | Put a snapshot back, `?snapshot=` |
 | `GET` | `/v1/update` | either | Whether a newer warden exists |
 | `POST` | `/v1/update` | either | Ask this warden to update itself |
 | `POST` | `/v1/fleet/update` | API | Ask every warden to update itself |
@@ -38,7 +45,9 @@ from the same definitions the server uses, so it cannot drift.
 
 "API" means `WARDEN_TOKEN`, "cluster" means `WARDEN_CLUSTER_TOKEN`, "either"
 accepts both. A check is skipped entirely when the corresponding setting is
-empty.
+empty. "switch" means `allow_remote_firewall`, which is off out of the box:
+reading the rules is what a token already allows, changing them is a decision
+the machine has to have made. See [Firewall](Firewall#from-another-machine).
 
 The cluster token opens announcing and reading, and nothing that changes state —
 which is why forwarding a write to a node takes `WARDEN_TOKEN` and carries the

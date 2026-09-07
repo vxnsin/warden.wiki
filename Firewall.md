@@ -176,6 +176,79 @@ Bounds 2 and 6 carry the weight: one limits *what* can ever be opened, the
 other *how long*. Both are checked in one place, and there is a test for each
 of the eight that tries to get through it.
 
+## From another machine
+
+Everything above is a person at a keyboard. The thing that most wants to open
+a port is somewhere else: a deploy that has just registered a service.
+
+```python
+from warden import WardenClient
+
+with WardenClient("http://build-01:7010", token="...") as client:
+    rule = client.firewall_open("shop-api", source="10.0.0.0/8")
+    client.firewall_apply(rollback=60)   # undoes itself unless confirmed
+    client.firewall_confirm()
+```
+
+```sh
+warden firewall status --on http://build-01:7010
+warden firewall list   --on http://build-01:7010
+warden firewall open shop-api --on http://build-01:7010
+```
+
+### The switch
+
+Reading is what a token already allows. **Changing** needs one setting on the
+machine being asked, and it is off out of the box:
+
+```sh
+warden settings set allow_remote_firewall true
+```
+
+Without it, every change comes back `403`:
+
+```
+changing the firewall over the API is switched off -
+set allow_remote_firewall on this warden to allow it
+```
+
+It is deliberately separate from `firewall_from_registry`. One decides **what a
+rule may be**, the other decides **who may ask for one**. A machine that never
+wants to be asked says so once, rather than relying on the other being off.
+
+`warden doctor` **fails** — not warns — a warden that will change its own
+firewall on request, listens beyond loopback and asks for no token. That
+combination is a way through a firewall rather than a firewall.
+
+### It is not a way round the bounds
+
+A rule asked for over the network is built by the same code as one asked for at
+the keyboard, so it meets the same eight bounds:
+
+| Asked for | Answer |
+| --- | --- |
+| a source outside `firewall_allow_from` | `403`, naming what is allowed |
+| a service bound to `127.0.0.1` | `403`, "there is nothing to open" |
+| a port outside the pool | nothing can hold it, so nothing can open it |
+| a comment with a newline in it | `422`, before it is stored |
+| nothing named, and two networks declared | `403` — warden does not pick for you |
+
+### Endpoints
+
+| Method | Path | Needs | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/v1/firewall` | token | Backend, whether it is available, rule counts, what is waiting to roll back |
+| `GET` | `/v1/firewall/rules` | token | Every rule, `?origin=` to filter |
+| `POST` | `/v1/firewall/open` | token + switch | The port a registered service holds |
+| `DELETE` | `/v1/firewall/rules/{name}` | token + switch | Take one back out |
+| `POST` | `/v1/firewall/apply` | token + switch | Make them true, `?rollback=` in seconds |
+| `POST` | `/v1/firewall/confirm` | token + switch | Keep what was applied |
+| `POST` | `/v1/firewall/restore` | token + switch | Put a snapshot back, `?snapshot=` |
+
+The rollback matters more here than at a keyboard: the caller is somewhere
+else, and a rule that shuts the door shuts it on them. `apply` arms it, a
+detached watchdog counts it down, and nothing is kept until `confirm`.
+
 ## When a service dies while the ruleset is applied
 
 warden closes the rule in its own book straight away, so it can never be
