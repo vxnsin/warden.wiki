@@ -140,6 +140,7 @@ unaffected; it acts locally and never asks the API.
 | `webhook_events` | all but `renewed` | Which actions are worth posting |
 | `webhook_secret` | empty | Key the posted body is signed with, for `json` |
 | `webhook_colours` | empty | `node.stale=#e5544b`, one event at a time |
+| `webhook_titles` | empty | `node.stale=has stopped answering`, the words after the subject |
 
 `webhook_events` takes a whole scope (`firewall.*`), a full name
 (`node.stale`), or the bare name a port event had in 0.2.0 (`registered`), in

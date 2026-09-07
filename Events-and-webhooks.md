@@ -191,16 +191,35 @@ the shape changing again.
 `X-Warden-Event` keeps the bare action rather than the full name so that a
 receiver routing on it since 0.2.0 keeps working. The scope is beside it.
 
-### Colours, one event at a time
+### How a message looks, one event at a time
+
+Each event comes with a colour and the words that follow the subject — green
+for a node reporting in, red for one going quiet. Naming one changes that one
+and leaves the other twelve alone:
 
 ```sh
 warden settings set webhook_colours "node.stale=#e5544b, port.moved=#c8892a"
+warden settings set webhook_titles "node.stale=has stopped answering"
 ```
 
-Discord and Teams take a colour per message, and each event comes with one that
-suits it - green for a node reporting in, red for one going quiet. Naming one
-changes that one and leaves the rest alone. Slack has no colour to set; its
-messages carry the same words.
+```
+build-01 has stopped answering
+```
+
+| Setting | What it changes |
+| --- | --- |
+| `webhook_colours` | The stripe on a Discord embed and a Teams card. `#4c9a5b` or `4c9a5b` |
+| `webhook_titles` | The words after the subject, in every shape that shows words |
+
+A colour that is not one keeps the colour it came with, rather than posting
+something the far end will refuse: losing the stripe beats losing the message.
+
+`json` carries neither. It sends the event, and whatever reads it decides how
+that should look — which is the point of having it.
+
+There is no template to write. A shape that can be edited freely is a shape
+that can be edited into invalid JSON, and a broken embed is not noticed until
+the moment it matters.
 
 ### Checking it really came from you
 
