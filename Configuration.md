@@ -139,11 +139,14 @@ unaffected; it acts locally and never asks the API.
 | `webhook_format` | `json` | `json`, `discord`, `slack` or `teams` |
 | `webhook_events` | all but `renewed` | Which actions are worth posting |
 | `webhook_secret` | empty | Key the posted body is signed with, for `json` |
+| `webhook_colours` | empty | `node.stale=#e5544b`, one event at a time |
 
-`webhook_events` takes a comma-separated list of `registered`, `renewed`,
-`moved`, `released` and `expired`. A name that is not one of those is refused
-by name rather than quietly ignored. `renewed` is left out by default: a channel
-told about every heartbeat is a channel people mute within the week.
+`webhook_events` takes a whole scope (`firewall.*`), a full name
+(`node.stale`), or the bare name a port event had in 0.2.0 (`registered`), in
+any mix. A name that is none of those is refused by name rather than quietly
+ignored, and `warden events --known` prints the whole list. `port.renewed` is
+left out by default: a channel told about every heartbeat is a channel people
+mute within the week.
 
 The webhook applies to this warden only. In a fleet, every node reports its own
 events, so every node you want to hear from needs the setting.

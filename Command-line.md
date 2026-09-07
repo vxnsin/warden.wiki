@@ -358,6 +358,7 @@ $ warden events
 
 | Flag | Meaning |
 | --- | --- |
+| `--known` | List everything warden can tell you about, and stop |
 | `--json` | One event per line, flushed as it arrives, so it pipes |
 
 The stream carries every action — `registered`, `renewed`, `moved`, `released`,

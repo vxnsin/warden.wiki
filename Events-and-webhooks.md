@@ -26,15 +26,43 @@ warden events --json | jq -r 'select(.action == "expired") | .name'
 `GET /v1/events` is the same stream as server-sent events, behind the same token
 as every other read. See [HTTP API](HTTP-API#events).
 
-There are five actions:
+## What warden will tell you about
 
-| Action | When |
+Thirteen things, in three scopes. `warden events --known` prints this list on
+any machine, so nobody has to guess what to write in `webhook_events`.
+
+| Event | Means | Posted by default |
+| --- | --- | --- |
+| `port.registered` | a name got a port it did not have | yes |
+| `port.renewed` | a heartbeat, or a re-register on the same port | ask |
+| `port.moved` | a name came back on a different port | yes |
+| `port.released` | given back, by its holder or by hand | yes |
+| `port.expired` | a lease ran out and warden took the port back | yes |
+| `node.joined` | a warden reported in for the first time | yes |
+| `node.returned` | one that had gone quiet is answering again | yes |
+| `node.stale` | one stopped reporting, and is past its lease | yes |
+| `node.forgotten` | one was removed by hand | ask |
+| `firewall.applied` | a ruleset was made true on this machine | yes |
+| `firewall.confirmed` | somebody kept it, and the rollback was called off | yes |
+| `firewall.rolled_back` | nobody confirmed, so the machine went back | yes |
+| `firewall.restored` | a snapshot was put back by hand | ask |
+
+**A node going quiet is said once**, not on every listing. The same node still
+being quiet an hour later is not news.
+
+### Choosing which ones
+
+`webhook_events` takes three ways of naming them, and mixes them freely:
+
+```sh
+warden settings set webhook_events "firewall.*, node.stale, port.registered"
+```
+
+| Written | Means |
 | --- | --- |
-| `registered` | A name got a port it did not have |
-| `renewed` | A heartbeat, or a re-register on the same port |
-| `moved` | A name came back on a different port |
-| `released` | Given back, by the holder or by `warden release` |
-| `expired` | A lease ran out and warden took the port back |
+| `firewall.*` | every event in that scope, including ones added later |
+| `node.stale` | that one |
+| `registered` | the same as `port.registered` — the name 0.2.0 used, still understood |
 
 ## Posting it somewhere
 
@@ -71,6 +99,108 @@ what that flow accepts.
 | `discord` | An embed, coloured by action |
 | `slack` | Blocks, plus a `text` fallback for phone notifications |
 | `teams` | An adaptive card in a message attachment |
+
+## What arrives, exactly
+
+With `webhook_format = json`, this is the whole body. `GET /v1/events` sends
+the same shape as the `data:` of each server-sent event.
+
+Every event has these:
+
+| Field | |
+| --- | --- |
+| `at` | when, in UTC |
+| `scope` | `port`, `node` or `firewall` |
+| `action` | what happened, within that scope |
+| `subject` | what it happened to: a service name, a node name, a backend |
+| `node` | which warden is telling you |
+
+**A port event** carries the registration's own fields at the top level, in the
+order 0.2.0 sent them. A reader written against that version does not notice
+that anything widened:
+
+```json
+{
+  "at": "2026-03-01T09:30:00Z",
+  "scope": "port",
+  "action": "registered",
+  "subject": "shop-api",
+  "name": "shop-api",
+  "kind": "backend",
+  "project": "shop",
+  "host": "0.0.0.0",
+  "port": 8000,
+  "pid": 4242,
+  "node": "hub"
+}
+```
+
+| Field | |
+| --- | --- |
+| `name` | the service, the same as `subject` |
+| `kind` | what it said it was |
+| `project` | its project, or `null` |
+| `host` `port` | where it is bound |
+| `pid` | the process, when it gave one |
+
+**Anything else** puts what it has in `body`, and leaves the port fields out
+rather than sending them empty:
+
+```json
+{
+  "at": "2026-03-01T09:30:00Z",
+  "scope": "node",
+  "action": "stale",
+  "subject": "build-01",
+  "body": {
+    "url": "http://build-01:7010",
+    "last_seen": "2026-03-01T09:28:00Z"
+  },
+  "node": "hub"
+}
+```
+
+```json
+{
+  "at": "2026-03-01T09:30:00Z",
+  "scope": "firewall",
+  "action": "rolled_back",
+  "subject": "nftables",
+  "body": { "snapshot": 3 },
+  "node": "hub"
+}
+```
+
+| Scope | `subject` | `body` holds |
+| --- | --- | --- |
+| `node` | the node's name | `url`, and `pool` `version` on joining, `last_seen` when it goes quiet |
+| `firewall` | the backend | `rules`, `rollback`, `reason` on applying; `snapshot` on going back |
+
+`body` is open on purpose: an event added later can carry what it needs without
+the shape changing again.
+
+### Headers
+
+| Header | |
+| --- | --- |
+| `X-Warden-Event` | the bare action — `registered`, `stale` |
+| `X-Warden-Scope` | `port`, `node`, `firewall` |
+| `X-Warden-Node` | which warden sent it |
+| `X-Warden-Signature` | `sha256=…`, when a secret is set |
+
+`X-Warden-Event` keeps the bare action rather than the full name so that a
+receiver routing on it since 0.2.0 keeps working. The scope is beside it.
+
+### Colours, one event at a time
+
+```sh
+warden settings set webhook_colours "node.stale=#e5544b, port.moved=#c8892a"
+```
+
+Discord and Teams take a colour per message, and each event comes with one that
+suits it - green for a node reporting in, red for one going quiet. Naming one
+changes that one and leaves the rest alone. Slack has no colour to set; its
+messages carry the same words.
 
 ### Checking it really came from you
 
