@@ -96,9 +96,9 @@ what that flow accepts.
 | `webhook_format` | What arrives |
 | --- | --- |
 | `json` | The event as it is, signed. Build anything custom on this |
-| `discord` | An embed, coloured by action |
-| `slack` | Blocks, plus a `text` fallback for phone notifications |
-| `teams` | An adaptive card in a message attachment |
+| `discord` | An embed: the event above, the subject as the title, the node in the footer |
+| `slack` | A coloured attachment with the facts as fields, plus a `text` fallback for phone notifications |
+| `teams` | An adaptive card with a toned header band, an icon and a fact set |
 
 ## What arrives, exactly
 
@@ -193,12 +193,12 @@ receiver routing on it since 0.2.0 keeps working. The scope is beside it.
 
 ### How a message looks, one event at a time
 
-Each event comes with a colour and the words that follow the subject — green
-for a node reporting in, red for one going quiet. Naming one changes that one
-and leaves the other twelve alone.
+Each event comes with a colour, an icon and the words that follow the subject —
+green and an inbox tray for a port being taken, red for a node going quiet.
+Naming one changes that one and leaves the other twelve alone.
 
-The Embed tab of `warden settings` picks an event, takes a colour and the
-words, and draws the message it would send underneath as you type:
+The Embed tab of `warden settings` picks an event, takes the three, and draws
+the message it would send underneath as you type:
 
 ```sh
 warden settings embed
@@ -206,38 +206,60 @@ warden settings embed
 
 <img src="https://raw.githubusercontent.com/vxnsin/warden/main/assets/setup-embed.svg" alt="the embed tab" width="900">
 
-It writes the same two settings, which can be set by hand instead:
+It writes three settings, which can be set by hand instead:
 
 ```sh
 warden settings set webhook_colours "node.stale=#e5544b, port.moved=#c8892a"
 warden settings set webhook_titles "node.stale=has stopped answering"
+warden settings set webhook_icons "node.stale=!, port.moved=-"
 ```
 
 ```
-build-01 has stopped answering
+! build-01
+has stopped answering
 ```
 
 | Setting | What it changes |
 | --- | --- |
-| `webhook_colours` | The stripe on a Discord embed and a Teams card. `#4c9a5b` or `4c9a5b` |
+| `webhook_colours` | The stripe on a Discord embed, the bar on a Slack attachment. `#4c9a5b` or `4c9a5b` |
 | `webhook_titles` | The words after the subject, in every shape that shows words |
+| `webhook_icons` | What stands in front of the subject. A single `-` means none at all |
 
-In `warden.toml` both are inline tables, one entry per event:
+In `warden.toml` all three are inline tables, one entry per event:
 
 ```toml
 webhook_colours = { "node.stale" = "#e5544b", "port.moved" = "#c8892a" }
 webhook_titles = { "node.stale" = "has stopped answering" }
+webhook_icons = { "node.stale" = "!" }
 ```
 
 A colour that is not one keeps the colour it came with, rather than posting
 something the far end will refuse: losing the stripe beats losing the message.
 
-`json` carries neither. It sends the event, and whatever reads it decides how
-that should look — which is the point of having it.
+`json` carries none of it. It sends the event, and whatever reads it decides
+how that should look — which is the point of having it.
 
 There is no template to write. A shape that can be edited freely is a shape
 that can be edited into invalid JSON, and a broken embed is not noticed until
 the moment it matters.
+
+### What each shape does with them
+
+**Discord** puts the event name in the author line, the icon and the subject in
+the title, the sentence under it, the facts as inline fields, and the node in
+the footer — the node is the same on every message in the channel and does not
+deserve a field of its own.
+
+**Slack** wraps everything in one attachment, which is the only way Slack will
+draw a coloured bar down the side of a message. The facts go in a two-column
+field block, and the time is sent as `<!date^…>` so it renders in whichever
+timezone the person reading it is sitting in. The plain `text` is still there
+for phone notifications and for clients too old for blocks.
+
+**Teams** cannot be given a hex colour, so the header band takes the nearest
+tone the format has a name for — `good`, `warning`, `attention` — which comes
+from what the event means rather than from the colour you chose for it. The
+icon sits beside the subject, and the facts go in a fact set below.
 
 ### Seeing all thirteen without waiting for them
 

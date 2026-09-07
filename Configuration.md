@@ -158,8 +158,9 @@ unaffected; it acts locally and never asks the API.
 | `webhook_secret` | empty | Key the posted body is signed with, for `json` |
 | `webhook_colours` | empty | `node.stale=#e5544b`, one event at a time |
 | `webhook_titles` | empty | `node.stale=has stopped answering`, the words after the subject |
+| `webhook_icons` | empty | `node.stale=!`, what stands in front of it; a single `-` means none |
 
-`warden settings embed` edits the last two against a preview of the message,
+`warden settings embed` edits the last three against a preview of the message,
 which is easier than writing an inline table by hand.
 
 `webhook_events` takes a whole scope (`firewall.*`), a full name
