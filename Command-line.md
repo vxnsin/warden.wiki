@@ -496,10 +496,14 @@ build-01  http://build-01:7010  9000-9099  0.1.0    online  4s ago
 The dashboard. `--interval` sets the refresh in seconds, default 2. `--all` shows
 the whole fleet instead of one warden.
 
+Three tabs across the top - Services, Ports, Firewall - the same bar the setup
+screen has.
+
 | Key | Action |
 | --- | --- |
 | `↑` `↓` `j` `k` | Move |
-| `tab` | Step through services, ports and firewall rules |
+| `tab` | Step through the tabs: services, ports, firewall rules |
+| `ctrl+left` `ctrl+right` | The same, either way round |
 | `n` | Step through one node at a time, with `--all` |
 | `r` | Reload now |
 | `d` | Release the service, or stop the process. Nothing in the rules view: closing one is `warden firewall delete` |
