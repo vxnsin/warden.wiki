@@ -437,15 +437,18 @@ $ warden export caddy --domain example.com
 
 | Argument | Meaning |
 | --- | --- |
-| `proxy` | `caddy`, `nginx` or `traefik` |
+| `proxy` | `caddy`, `nginx`, `traefik` or `hosts` |
 
 | Flag | Meaning |
 | --- | --- |
 | `--domain` | Names become `<service>.<domain>` |
 | `--project`, `--kind` | Narrow it down |
 | `--all` | Take the whole fleet, each service at its own machine |
+| `--apply` | For `hosts` only: write it into this machine's hosts file |
 
-It prints and stops. See [Reverse proxy](Reverse-proxy).
+It prints and stops, except `hosts --apply`, which replaces the lines between
+warden's own two markers and touches nothing else. That one needs root.
+See [Reverse proxy](Reverse-proxy#names-that-resolve-without-a-proxy).
 
 ## warden ports
 

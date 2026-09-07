@@ -18,8 +18,45 @@ shop-web.example.com {
 }
 ```
 
-Three shapes: `caddy`, `nginx`, `traefik`. The Traefik one is dynamic
-configuration, ready for a file provider.
+Four shapes: `caddy`, `nginx`, `traefik` and `hosts`. The Traefik one is
+dynamic configuration, ready for a file provider.
+
+## Names that resolve, without a proxy
+
+Most machines somebody is developing on have no proxy in front of anything, and
+on those the name warden hands out is a name nothing answers for. `hosts` is
+for that:
+
+```sh
+$ warden export hosts --domain test
+# warden: begin
+# Written by `warden export` from the warden on hub. Regenerate it; do not edit it.
+127.0.0.1	docs.test
+127.0.0.1	shop-api.test
+# warden: end
+```
+
+**A hosts file has no ports in it.** So this gets somebody to the machine, and
+the proxy shapes above get them to the service — `shop-api.test` resolves, and
+`shop-api.test:8000` is what actually reaches it. Half the problem, solved
+where there is nothing else to solve it.
+
+### Writing it in place
+
+```sh
+sudo warden export hosts --domain test --apply
+```
+
+The only place `warden export` writes anything, and it is asked for by name.
+Everything between `# warden: begin` and `# warden: end` is replaced; every
+other line in the file is left exactly as it was. Running it twice replaces
+rather than repeats — the same rule `warden firewall adopt` follows for another
+program's output: find what is ours, touch only that.
+
+It needs root, or an elevated prompt on Windows, and says so rather than
+failing on a permission error. `--apply` on any other shape is refused: where
+an nginx configuration belongs, and when it is reloaded, is not warden's
+decision and never has been.
 
 ## Choosing what goes in
 
