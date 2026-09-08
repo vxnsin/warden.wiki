@@ -586,6 +586,7 @@ reason it is safe to do this over ssh.
 | `--all` | `list`, `status`, `check` | Every warden in the fleet, through the hub |
 | `--all` | `open` | Every node that holds the service |
 | `--fleet` | `apply`, `confirm` | Every node, each applying to its own firewall |
+| `--tag` | `apply`, `confirm` (with `--fleet`) | Only the nodes carrying that tag |
 | `--node` | `open`, `delete`, `apply`, `confirm` | One node in the fleet, through the hub |
 | `--on` | `list`, `status`, `open` | Ask the warden at that address instead of this machine |
 | `--from` | `allow`, `deny`, `open`, `dev-mode` | Which address or network the rule is for |

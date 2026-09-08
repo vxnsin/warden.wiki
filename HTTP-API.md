@@ -26,7 +26,7 @@ from the same definitions the server uses, so it cannot drift.
 | `DELETE` | `/v1/nodes/{name}` | API | Forget a warden |
 | `GET` | `/v1/doctor` | either | What that warden has to say about itself |
 | `GET` | `/v1/fleet/doctor` | either | The same from every node, each examining itself |
-| `GET` | `/v1/fleet/services` | either | Everything the fleet holds, plus what did not answer |
+| `GET` | `/v1/fleet/services` | either | Everything the fleet holds, plus what did not answer; `?tag=` narrows it |
 | `GET` | `/v1/fleet/services/{node}/{name}` | either | One service on one named node |
 | `GET` | `/v1/firewall` | either | Backend, rule counts, what is waiting to roll back |
 | `GET` | `/v1/firewall/rules` | either | Every rule, `?origin=` to filter |
@@ -41,7 +41,7 @@ from the same definitions the server uses, so it cannot drift.
 | `GET` | `/v1/fleet/firewall/rules` | either | Every rule anywhere, each carrying its node |
 | `GET` | `/v1/fleet/firewall/check` | either | The same question on every node |
 | `POST` | `/v1/fleet/firewall/open` | API + switch | Open a service on every node that holds it |
-| `POST` | `/v1/fleet/firewall/apply` | API + switch | Every node applies its own; a rollback is required |
+| `POST` | `/v1/fleet/firewall/apply` | API + switch | Every node applies its own; a rollback is required; `?tag=` narrows it |
 | `POST` | `/v1/fleet/firewall/confirm` | API + switch | Keep it, everywhere |
 | `POST` | `/v1/fleet/firewall/{node}/open` | API + switch | Open on one named node |
 | `POST` | `/v1/fleet/firewall/{node}/rules` | API + switch | Write a rule down on one named node |
@@ -49,7 +49,7 @@ from the same definitions the server uses, so it cannot drift.
 | `POST` | `/v1/fleet/firewall/{node}/apply` | API + switch | Apply, confirm or restore on one named node |
 | `GET` | `/v1/update` | either | Whether a newer warden exists |
 | `POST` | `/v1/update` | either | Ask this warden to update itself |
-| `POST` | `/v1/fleet/update` | API | Ask every warden to update itself |
+| `POST` | `/v1/fleet/update` | API | Ask every warden to update itself; `?tag=` narrows it |
 | `GET` | `/v1/fleet/pool` | either | How much of its pool every node has left |
 | `GET` | `/v1/fleet/listeners` | either | Every socket bound anywhere in the fleet |
 | `POST` | `/v1/fleet/services/{node}` | API | Register on one named node |

@@ -208,6 +208,59 @@ $ curl -s http://build-01:7010/health
 It is the quickest way to tell a misconfigured node from a hub nobody is
 reporting to.
 
+## Saying what a machine is
+
+A fleet is a flat list, and everything that acts on more than one machine acts
+on all of them. At four machines that is fine. At forty, "apply this to the web
+servers" has no shape, and what somebody reaches for instead is a shell loop
+over `--node` - the loop that gets one name wrong at two in the morning.
+
+A node says what it is, in its own configuration:
+
+```toml
+tags = ["web", "eu-west"]
+```
+
+and the fleet commands take it:
+
+```sh
+warden firewall apply --fleet --tag web --rollback 120
+warden firewall confirm --fleet --tag web
+warden update --fleet --tag eu-west
+warden ls --all --tag web
+```
+
+The tags travel in the announcement the node already sends, so the hub knows
+them without asking and without anybody keeping a second list. `warden nodes`
+shows them:
+
+```
+$ warden nodes
+NODE      URL                  POOL       VERSION  TAGS          STATUS  LAST SEEN
+build-01  http://build-01:7010 9000-9099  0.6.0    build         online  4s ago
+web-01    http://web-01:7010   9000-9099  0.6.0    web, eu-west  online  6s ago
+web-02    http://web-02:7010   9000-9099  0.6.0    web           online  2s ago
+```
+
+**On the node rather than on the hub.** The alternative is groups kept on the
+hub, and then there are two places that know what a machine is - and they
+disagree the first time a machine is rebuilt. A node announcing what it is has
+one source, and it is the machine itself. A machine that comes back saying
+something else is something else, from the next announcement on.
+
+**A tag nothing carries is a refusal**, naming the tags that do exist:
+
+```
+$ warden firewall apply --fleet --tag wbe --rollback 120
+no warden here is tagged 'wbe' - there is build, db, eu-west, hub, web
+```
+
+An apply that quietly touched zero machines is worse than one that refused.
+
+The hub is a machine like any other here: `--tag web` includes it only if it
+carries `web` itself, and `--tag hub` acts on it alone. A node with no tags is
+in no group rather than in every group.
+
 ## One view across the fleet
 
 The hub can answer for every node at once:

@@ -123,7 +123,7 @@ Without arguments it reads `WARDEN_URL` and `WARDEN_TOKEN`, falling back to
 | `nodes()` | `list[Node]` |
 | `announce(name, url=..., pool_start=..., pool_end=..., version=...)` | `Node` |
 | `forget(name)` | `None` |
-| `fleet_services(project=..., kind=...)` | `FleetServices` |
+| `fleet_services(project=..., kind=..., tag=...)` | `FleetServices` |
 | `fleet_lookup(node, name)` | `FleetRegistration` |
 | `fleet_pool()` | `FleetPool` |
 | `fleet_listeners(udp=True)` | `FleetListeners` |

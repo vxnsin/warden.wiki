@@ -273,6 +273,7 @@ asks for no token. See [Firewall](Firewall).
 | `node` | the machine name | This warden's name in the fleet |
 | `upstream` | empty | Hub to report to; empty means this one is a hub |
 | `advertise` | from host and port | Address the hub should use to reach it |
+| `tags` | empty | What this machine is: `web, eu-west`. Travels in its announcement |
 | `node_ttl` | `90` | Seconds a node's entry stays fresh (10 to 86400) |
 | `require_https` | `false` | Refuse to register or send a token to a plain HTTP node |
 
