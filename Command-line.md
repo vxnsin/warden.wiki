@@ -560,6 +560,7 @@ shape of the commands.
 warden firewall list                    # every rule, and where each came from
 warden firewall allow ssh --from 10.0.0.0/8
 warden firewall deny 8080
+warden firewall deny 8080 --before allow-8000-8999   # order is part of the ruleset
 warden firewall open shop-api           # the port the registry handed out
 warden firewall dev-mode --from 10.0.0.0/8 --for 2
 warden firewall export                  # what it would become, without applying
@@ -588,6 +589,8 @@ reason it is safe to do this over ssh.
 | `--from` | `allow`, `deny`, `open`, `dev-mode` | Which address or network the rule is for |
 | `--limit` | `allow`, `deny` | How often it may happen: `10/second`, `6/minute` |
 | `--for` | `allow`, `deny`, `dev-mode` | How long it stays: `30s`, `15m`, `2h`, `1d` |
+| `--before` | `allow`, `deny` | Put it in front of a named rule |
+| `--after` | `allow`, `deny` | Put it behind one |
 | `--origin` | `list` | Only rules that came from one place |
 | `--rollback` | `apply` | Seconds to wait for a confirmation; 0 turns it off |
 

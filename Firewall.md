@@ -167,7 +167,47 @@ warden firewall deny smb
 `rdp`, `vnc`, `smb`, `postgres`, `mysql`, `redis`, `mongodb`, `wireguard`,
 `mdns`. A name nobody knows suggests the nearest one rather than just refusing.
 
-A bare port number works too, and `--proto udp` when it is not tcp.
+A bare port number works too, and so does a range — `8000-8999` is one rule
+over a thousand ports, not a thousand rules. `--proto udp` when it is not tcp.
+
+## The order they are applied in
+
+Every firewall warden writes for stops at the first rule that matches. That
+makes the order of a ruleset part of what it means, and it is the one thing a
+list of rules does not show you:
+
+```sh
+warden firewall allow 8000-8999 --from 10.0.0.0/8
+warden firewall deny 8080
+```
+
+The deny never runs. Everything from `10.0.0.0/8` to 8080 was already allowed
+by the rule above it, and the packet never reaches the second line. Nothing in
+`warden firewall list` looks wrong, and the port is open.
+
+Rules are applied in the order they were written. `--before` and `--after` put
+a new one somewhere else:
+
+```sh
+warden firewall deny 8080 --before allow-8000-8999
+```
+
+Only the rules that have to move are renumbered, and a name that is not there
+is refused before anything is written. `warden firewall list` is in the order
+the kernel will see them, and so is `warden firewall export`.
+
+`warden doctor` says it out loud, which is the part that matters for a ruleset
+somebody else wrote:
+
+```
+warn  deny-8080 can never run - allow-8000-8999 is in front of it and covers
+      it. `warden firewall allow ... --before allow-8000-8999` moves it
+```
+
+It compares a rule against every rule above it: same direction, a protocol that
+is `any` or the same one, a port set that contains it, and a source and
+destination that reach it. A rule under a wider `any` is named; a rule under
+one that only looks similar is not.
 
 ## A rule that closes itself
 
