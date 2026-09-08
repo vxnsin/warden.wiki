@@ -127,6 +127,8 @@ Without arguments it reads `WARDEN_URL` and `WARDEN_TOKEN`, falling back to
 | `fleet_lookup(node, name)` | `FleetRegistration` |
 | `fleet_pool()` | `FleetPool` |
 | `fleet_listeners(udp=True)` | `FleetListeners` |
+| `doctor()` | `Report` - what that warden has to say about itself |
+| `fleet_doctor()` | `FleetReport` - the same from every node, each examining itself |
 
 `node=` on the write methods puts the request through the warden you are talking
 to and onto that one. See [Cluster](Cluster#writing-to-one-node-through-the-hub).

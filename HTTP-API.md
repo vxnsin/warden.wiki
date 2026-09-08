@@ -24,6 +24,8 @@ from the same definitions the server uses, so it cannot drift.
 | `POST` | `/v1/nodes` | **cluster** | A warden announces itself |
 | `GET` | `/v1/nodes` | either | Every warden this one knows |
 | `DELETE` | `/v1/nodes/{name}` | API | Forget a warden |
+| `GET` | `/v1/doctor` | either | What that warden has to say about itself |
+| `GET` | `/v1/fleet/doctor` | either | The same from every node, each examining itself |
 | `GET` | `/v1/fleet/services` | either | Everything the fleet holds, plus what did not answer |
 | `GET` | `/v1/fleet/services/{node}/{name}` | either | One service on one named node |
 | `GET` | `/v1/firewall` | either | Backend, rule counts, what is waiting to roll back |

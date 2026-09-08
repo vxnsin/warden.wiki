@@ -30,6 +30,7 @@ warden kill            stop whatever is holding a port
 warden nodes           list the wardens this one knows about
 
 warden doctor          check everything and say what is wrong
+warden doctor --all    the same for every node in the fleet
 warden service         start warden with the machine
 warden setup           answer a few questions, once
 warden settings        show what is in effect, and where it came from
@@ -637,6 +638,37 @@ note  could not check for updates - github is unreachable
 
 Exits `1` only when something failed, and `0` on warnings, so it drops into a
 health check without an unset token being read as the machine being down.
+
+### A whole fleet at once
+
+```sh
+$ warden doctor --all
+NODE      WORST  SAYS
+build-01  warn   3 rules changed since the last apply
+db-03     fail   could not be reached - connection refused
+hub       ok     -
+web-02    note   a newer warden exists
+
+1 failing, 1 warning, of 4
+```
+
+Each node examines itself and sends back what it found. It has to: its
+settings, its firewall and whether it can reach the hub only exist on the
+machine they are about, so a hub answering on their behalf would answer for
+itself forty times over.
+
+One line a node, the worst thing it has to say, and the exit code of the worst
+of them. A node that could not be reached is a `fail` line rather than a
+missing one - the same rule every other fleet view follows.
+
+`--verbose` prints every line each node had, which is what you want at four
+machines and not at forty. `--json` gives the whole report, node by node.
+
+| Flag | Means |
+| --- | --- |
+| `--all` | Every node in the fleet, through the hub |
+| `--verbose` | Every line each node had, not only the worst |
+| `--json` | The whole report, checks and all |
 
 ## warden service
 
