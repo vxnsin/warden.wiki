@@ -209,6 +209,65 @@ is `any` or the same one, a port set that contains it, and a source and
 destination that reach it. A rule under a wider `any` is named; a rule under
 one that only looks similar is not.
 
+## Would this get through
+
+The question a ruleset is read to answer, and the one a list of rules does not
+show:
+
+```sh
+$ warden firewall check 10.0.0.5:8000
+allowed by allow-shop-api  -  tcp/8000 from 10.0.0.0/8, opened for shop-api
+
+$ warden firewall check 203.0.113.9:22
+denied by the policy  -  nothing matched, and incoming defaults to deny
+
+$ warden firewall check 10.0.0.5:8080
+denied by deny-8080  -  tcp/8080 from any
+```
+
+It walks the live rules in the order they will be applied, stops at the first
+that matches, and names it. Where nothing matches it says which default
+answered.
+
+**No syscall, no root, and nothing applied.** It is arithmetic over rules
+warden already holds, so it answers on a laptop for a ruleset meant for a
+server - and it answers *before* `warden firewall apply`, which is the moment
+the cost of being wrong is lowest.
+
+| Flag | Means |
+| --- | --- |
+| `--udp` | Ask about udp instead of tcp |
+| `--out` | Ask about traffic leaving rather than arriving |
+| `--all` | Ask every node in the fleet, one line each |
+| `--on` | Ask the warden at that address instead of this machine |
+| `--json` | The answer as a record: the rule, the reason, what was passed over |
+
+An IPv6 address goes in brackets, the way a port lets it: `[2001:db8::5]:8000`.
+
+### What it will not guess at
+
+A rule that names the *other* end as well - a `destination` on an incoming
+rule - is passed over rather than counted as a match, and named in a line
+underneath. Which address this machine will have is not something warden knows,
+and a wrong answer here is worse than an incomplete one.
+
+Rules that are switched off, and rules whose clock has run out, are not asked
+at all: they are not part of the ruleset any more.
+
+### The one node that answers differently
+
+```sh
+$ warden firewall check 10.0.0.5:8000 --all
+NODE      ANSWER                   BECAUSE
+build-01  allowed by allow-pool    tcp/8000-8999 from 10.0.0.0/8
+db-03     denied by the policy     nothing matched, and incoming defaults to deny
+web-02    allowed by allow-pool    tcp/8000-8999 from 10.0.0.0/8
+```
+
+Each node answers from its own ruleset. Nothing is added up and nothing is
+agreed on - each machine decides for itself what may cross it, and the point of
+asking all of them is finding the one where the answer is different.
+
 ## A rule that closes itself
 
 ```sh

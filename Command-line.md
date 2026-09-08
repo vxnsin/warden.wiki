@@ -564,6 +564,7 @@ warden firewall deny 8080
 warden firewall deny 8080 --before allow-8000-8999   # order is part of the ruleset
 warden firewall open shop-api           # the port the registry handed out
 warden firewall dev-mode --from 10.0.0.0/8 --for 2
+warden firewall check 10.0.0.5:8000      # would this get through, and which rule decides
 warden firewall export                  # what it would become, without applying
 warden firewall pending                 # what is written down and not yet live
 warden firewall apply                   # and it rolls back unless confirmed
@@ -582,7 +583,7 @@ reason it is safe to do this over ssh.
 
 | Flag | On | Meaning |
 | --- | --- | --- |
-| `--all` | `list`, `status` | Every warden in the fleet, through the hub |
+| `--all` | `list`, `status`, `check` | Every warden in the fleet, through the hub |
 | `--all` | `open` | Every node that holds the service |
 | `--fleet` | `apply`, `confirm` | Every node, each applying to its own firewall |
 | `--node` | `open`, `delete`, `apply`, `confirm` | One node in the fleet, through the hub |
@@ -590,6 +591,7 @@ reason it is safe to do this over ssh.
 | `--from` | `allow`, `deny`, `open`, `dev-mode` | Which address or network the rule is for |
 | `--limit` | `allow`, `deny` | How often it may happen: `10/second`, `6/minute` |
 | `--for` | `allow`, `deny`, `dev-mode` | How long it stays: `30s`, `15m`, `2h`, `1d` |
+| `--udp` `--out` | `check` | Ask about udp, or about traffic leaving |
 | `--before` | `allow`, `deny` | Put it in front of a named rule |
 | `--after` | `allow`, `deny` | Put it behind one |
 | `--origin` | `list` | Only rules that came from one place |
