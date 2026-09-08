@@ -223,6 +223,8 @@ only appears where at least one row has a name.
 | `webhook_colours` | empty | `node.stale=#e5544b`, one event at a time |
 | `webhook_titles` | empty | `node.stale=has stopped answering`, the words after the subject |
 | `webhook_icons` | empty | `node.stale=!`, what stands in front of it; a single `-` means none |
+| `health_watch` | `true` | Run doctor on a timer and post what changes |
+| `health_interval` | `600` | Seconds between looks, at least 60 |
 
 `warden settings embed` edits the last three against a preview of the message,
 which is easier than writing an inline table by hand.
@@ -233,6 +235,12 @@ any mix. A name that is none of those is refused by name rather than quietly
 ignored, and `warden events --known` prints the whole list. `port.renewed` is
 left out by default: a channel told about every heartbeat is a channel people
 mute within the week.
+
+`health_watch` is the only setting here that makes warden post something nobody
+did: the checks `warden doctor` runs, on a timer, announced when a finding
+changes state rather than every time it is still true. Off with
+`health_watch = false`, and see [Events and
+webhooks](Events-and-webhooks#saying-that-something-is-wrong).
 
 The webhook applies to this warden only. In a fleet, every node reports its own
 events, so every node you want to hear from needs the setting.

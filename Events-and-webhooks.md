@@ -28,7 +28,7 @@ as every other read. See [HTTP API](HTTP-API#events).
 
 ## What warden will tell you about
 
-Thirteen things, in three scopes. `warden events --known` prints this list on
+Fifteen things, in four scopes. `warden events --known` prints this list on
 any machine, so nobody has to guess what to write in `webhook_events`.
 
 | Event | Means | Posted by default |
@@ -46,9 +46,46 @@ any machine, so nobody has to guess what to write in `webhook_events`.
 | `firewall.confirmed` | somebody kept it, and the rollback was called off | yes |
 | `firewall.rolled_back` | nobody confirmed, so the machine went back | yes |
 | `firewall.restored` | a snapshot was put back by hand | ask |
+| `health.worsened` | a check that was fine started saying something is wrong | yes |
+| `health.recovered` | one that was saying so has stopped | yes |
 
 **A node going quiet is said once**, not on every listing. The same node still
 being quiet an hour later is not news.
+
+### Saying that something is wrong
+
+The other thirteen are things that happened. These two are things warden
+noticed, and they are the reason it does not have to be asked.
+
+The same checks `warden doctor` runs happen on a timer inside `warden serve`.
+When a finding changes state, that is an event:
+
+```
+health.worsened   firewall  3 rules changed since the last apply
+health.recovered  firewall  nothing since the last apply
+```
+
+The subject is which check it was - `pool`, `firewall`, `webhook`, `nodes`,
+`upstream`, `settings`, `services`, `updates`, `answering` - and the body
+carries the level and the words it said.
+
+**On change only.** A channel told every ten minutes that three rules are still
+unapplied is a channel people mute within the week, which is the same reason
+`port.renewed` is not posted by default. A `warn` that becomes a `fail` is worth
+saying again; a `note` is not worth saying at all.
+
+**The first look after a start is quiet.** What a machine was already like is
+not news, and a deploy that restarts four wardens should not be four messages.
+
+| Setting | Default | Means |
+| --- | --- | --- |
+| `health_watch` | `true` | Whether it looks at all |
+| `health_interval` | `600` | Seconds between looks, at least 60 |
+
+It leaves the machine's sockets alone: walking every socket every ten minutes
+to say the same thing is a cost `/metrics` already refuses to pay, so the timer
+counts registrations rather than asking who holds them. `warden doctor` still
+checks that when a person asks.
 
 ### Choosing which ones
 
@@ -267,7 +304,7 @@ card has no code spans, so an address there is written plainly.
 None of the three repeats what its own sentence already said: an address in the
 line is not an address in a field underneath it as well.
 
-### Seeing all thirteen without waiting for them
+### Seeing all fifteen without waiting for them
 
 ```sh
 warden webhook --all                 # one made-up event of each kind, in order
