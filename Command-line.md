@@ -570,7 +570,7 @@ warden firewall pending                 # what is written down and not yet live
 warden firewall apply                   # and it rolls back unless confirmed
 warden firewall confirm
 warden firewall restore
-warden firewall adopt                   # take over from ufw or firewalld
+warden firewall adopt                   # take over from ufw, firewalld, or a ruleset nothing manages
 warden firewall status
 warden firewall delete allow-shop-api
 ```
@@ -592,6 +592,7 @@ reason it is safe to do this over ssh.
 | `--limit` | `allow`, `deny` | How often it may happen: `10/second`, `6/minute` |
 | `--for` | `allow`, `deny`, `dev-mode` | How long it stays: `30s`, `15m`, `2h`, `1d` |
 | `--udp` `--out` | `check` | Ask about udp, or about traffic leaving |
+| `--force` | `adopt` | Take over even though rules would be lost |
 | `--before` | `allow`, `deny` | Put it in front of a named rule |
 | `--after` | `allow`, `deny` | Put it behind one |
 | `--origin` | `list` | Only rules that came from one place |

@@ -73,14 +73,14 @@ point: a rule that locks you out costs a minute, not a drive.
 `--rollback 0` turns the window off, for a machine you are sitting at.
 `WARDEN_FIREWALL_ROLLBACK` sets the default, which is 60 seconds.
 
-## Taking over from ufw or firewalld
+## Taking over from whatever is there now
 
 Two firewalls managing one machine is one too many, so taking over means
 reading the other one first and turning it off last.
 
 ```sh
 $ warden firewall adopt
-ufw is holding 5 rules
+ufw is holding 5 rules, all of which warden can hold
 NAME              DIR  ACTION  WHAT           FROM        ORIGIN   UNTIL
 allow-22          in   allow   tcp/22         any         adopted  -
 allow-8000-8100…  in   allow   tcp/8000-8100  10.0.0.0/8  adopted  -
@@ -100,6 +100,70 @@ Take over from ufw? [y/N]:
 
 **Anything that cannot be translated is named before anything is applied.** A
 rule quietly dropped in this step is a door quietly left open, or quietly shut.
+
+### A ruleset nothing is managing
+
+`ufw` and `firewalld` are programs that can be asked what they hold. A machine
+with neither - an `nft` ruleset loaded from `/etc/nftables.conf`, an
+`iptables-save` file restored at boot, a `pf.conf` somebody has maintained for
+years - has a firewall all the same, and until now `warden firewall adopt`
+found nothing there.
+
+Which meant the first `warden firewall apply` on that machine flushed a working
+ruleset and put warden's in its place, with only the rollback window standing
+between that and a lost server. The rollback window was doing its job. It
+should not have been the whole plan.
+
+warden now reads an nftables ruleset that nothing is managing:
+
+```
+$ warden firewall adopt
+nftables is holding 8 rules, 5 of which warden can hold
+NAME                DIR  ACTION  WHAT           FROM        ORIGIN   UNTIL
+allow-22-10-0-0-0   in   allow   tcp/22 (ssh)   10.0.0.0/8  adopted  -
+allow-80-443        in   allow   tcp/80,443     any         adopted  -
+allow-8000-8010     in   allow   udp/8000-8010  any         adopted  -
+allow-any           in   allow   any on lo      any         adopted  -
+reject-25           out  reject  tcp/25         any         adopted  -
+
+3 rules warden cannot hold. Taking over drops them:
+  ct state established,related accept # handle 4  (matches on ct, which warden has no word for)
+  tcp dport 8080 jump web # handle 9  (jump, which warden has no word for)
+  web handle 10  (in a chain that is only reached by a jump)
+A rule dropped here is a door left open or left shut. Write them by hand first, or say no.
+
+Take over from nftables, losing 3 of 8 rules? [y/N]:
+```
+
+Read from `nft -j list ruleset`, which is JSON - the reason nftables is the one
+warden learns to read first. What could not be read is named from `nft -a list
+ruleset`, in the words it was written in, because the person reading the report
+is the one who wrote them.
+
+**Only where nothing else claims the machine.** ufw's rules are nftables rules
+too, and reading them twice would be reading them wrong.
+
+| Read | Not read |
+| --- | --- |
+| A port, a range or a set of them | Connection tracking (`ct state ...`) |
+| A source or destination address, and a prefix | Jumps, and any chain only a jump reaches |
+| An input or output hook | Forwarding, nat, mangle, marks |
+| `iifname` / `oifname`, kept as the rule's interface | A set of addresses - warden holds one a rule |
+| A rate (`limit rate 6/minute`) | Logging, and a rule with no verdict at all |
+| `counter`, which decides nothing and is dropped | Anything else, named by its own word |
+
+**Most of a hand-written ruleset lands in the second column, and that is the
+outcome that matters.** The report is what somebody reads *before* deciding to
+let warden take over, so it is loud on purpose:
+
+- `--yes` will not adopt a ruleset that could not be read whole. A run nobody
+  is watching is exactly when somebody should be.
+- More than half unreadable is refused outright: that is not taking over from
+  anything. `--force` if you mean it.
+
+Nothing here is managed by a service, so there is nothing to turn off
+afterwards - confirming keeps warden's ruleset, restoring puts the old one
+back.
 
 **The other firewall stays enabled while the rollback window is open.** Its
 rules are not loaded — warden's ruleset replaced them in one step — but the
